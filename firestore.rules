@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function role() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    function isStaff() { return signedIn() && role() in ['teacher', 'admin']; }
+    function isAdmin() { return signedIn() && role() == 'admin'; }
+
+    // Профили: имя и телефон видят только сам человек, учителя и админ
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'student'
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'role', 'createdAt']);
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    // Слоты: все видят только «занято» (uid без имени и телефона)
+    match /slots/{slotId} {
+      allow read: if signedIn();
+      allow create: if isStaff()
+        || (signedIn() && request.resource.data.uid == request.auth.uid && role() == 'student');
+      allow update: if isStaff();
+      allow delete: if isStaff() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // Настройки времени: читают все, меняет только админ
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+  }
+}

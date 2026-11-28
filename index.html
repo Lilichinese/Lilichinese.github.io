@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Запись к Support Teacher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: спокойный рабочий инструмент учебного центра
+   IDEA: страница журнала записи
+   PICTURE: само расписание — ячейки по дням
+   COLOUR and TYPE: бордо на тёплом белом, Manrope
+   LAYOUT: одна колонка до 820px */
+:root{color-scheme:light;--bg:#fbf8f8;--card:#fff;--ink:#2a1216;--mute:#7d6a6d;--line:#ecdfe1;--acc:#7b1e2e;--soft:#f6e9eb;--onacc:#fff;--taken:#f2eeee;--ok:#2f6b3a}
+:root{--acc-h:#641724}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#170e10;--card:#221417;--ink:#f4e8ea;--mute:#b39ea2;--line:#3a2328;--acc:#d0687b;--acc-h:#e07d8f;--soft:#3a1c22;--onacc:#170e10;--taken:#2a1d20;--ok:#7cc48a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#170e10;--card:#221417;--ink:#f4e8ea;--mute:#b39ea2;--line:#3a2328;--acc:#d0687b;--acc-h:#e07d8f;--soft:#3a1c22;--onacc:#170e10;--taken:#2a1d20;--ok:#7cc48a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.1;margin:8px 0 6px;text-wrap:balance}
+h2{font-size:18px;margin:0}
+.muted{color:var(--mute)}
+small{font-size:13px}
+button,input,select{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);font-weight:600;cursor:pointer}
+.btn:hover{background:var(--acc-h)}
+.btn.ghost{background:transparent;color:var(--acc)}
+.btn.ghost:hover{background:var(--soft)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;color:var(--acc);font-weight:600;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand i{width:34px;height:34px;border-radius:9px;background:var(--acc);display:grid;place-items:center;color:var(--onacc);font-style:normal;font-size:15px}
+.brand span{display:block;font-weight:500;color:var(--mute);font-size:13px;line-height:1.2}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--acc);font-size:13px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.auth{max-width:430px;margin:5vh auto 0}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin:18px 0}
+.tabs button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:600;color:var(--mute);cursor:pointer;font-size:15px}
+.tabs button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+.in{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+.in:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px var(--soft)}
+.err{color:#b3261e;font-size:14px;min-height:20px;margin:10px 0 0}
+.day{margin-top:22px}
+.dayh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}
+.slot{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:72px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--acc);background:var(--card);text-align:left;cursor:pointer}
+.slot b{font-size:18px;white-space:nowrap}
+.slot span{font-size:14px;color:var(--acc);font-weight:600}
+.slot.free:hover{background:var(--soft)}
+.slot.taken,.slot.past{border-color:var(--line);background:var(--taken);cursor:default}
+.slot.taken span,.slot.past span{color:var(--mute)}
+.slot.past b{color:var(--mute)}
+.slot.mine{background:var(--acc);color:var(--onacc)}
+.slot.mine span{color:var(--onacc)}
+.rows{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .t{font-weight:700;white-space:nowrap}
+.row .p{font-weight:600}
+.row .p small{display:block;font-weight:500;color:var(--mute)}
+.row .acts{display:flex;gap:6px;flex-wrap:wrap}
+.row.empty .p{color:var(--mute);font-weight:500}
+.summary{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px}
+.ulist .row{grid-template-columns:minmax(0,1fr) 170px}
+.sel{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:0 8px;width:100%}
+.trow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.trow .in{width:auto;flex:1;max-width:150px}
+.demo{background:var(--ink);color:var(--bg);font-size:14px}
+.demo .wrap{padding-top:8px;padding-bottom:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.demo button{min-height:34px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;padding:0 10px;cursor:pointer;font-size:13px}
+.modal{position:fixed;inset:0;background:rgba(20,8,10,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.on{display:flex}
+.modal .card{width:100%;max-width:420px}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:11;max-width:90vw}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.lang{display:inline-flex;gap:2px;background:var(--soft);padding:3px;border-radius:10px}
+.lang button{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 9px;border:0;border-radius:8px;background:transparent;font-weight:700;font-size:13px;color:var(--mute);cursor:pointer}
+.lang button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lang svg{width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none}
+.authtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media (max-width:600px){.tabs button{font-size:13px;padding:0 4px}.who .btn{margin-left:auto}.row{grid-template-columns:1fr auto}.row .acts{grid-column:1/-1}.ulist .row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="demo"></div>
+<main class="wrap" id="app"><p class="muted">Загрузка…</p></main>
+<div class="modal" id="modal"><div class="card" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+/* ====== НАСТРОЙКА ======
+   Пока здесь null — сайт работает в демо-режиме (данные только на этом устройстве).
+   Чтобы включить общую базу, вставьте сюда конфиг из Firebase:
+   const FIREBASE_CONFIG = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };
+*/
+const FIREBASE_CONFIG = null;
+
+const DEFAULT_CFG = { times: ["14:00-14:30", "14:30-15:00", "15:30-16:00"], days: 3 };
+
+/* ====== ПЕРЕВОДЫ ====== */
+const I18N = {
+  ru: {
+    center: "Учебный центр", brandSub: "Запись к Support Teacher",
+    student: "Ученик", teacher: "Учитель", admin: "Админ", adminFull: "Администратор",
+    regTitle: "Регистрация ученика", loginStudent: "Вход для ученика", loginTeacher: "Вход для учителя", loginAdmin: "Вход для администратора",
+    name: "Имя и фамилия", namePh: "Например, Азиз Каримов", phone: "Номер телефона", pass: "Пароль", passPh: "Минимум 6 символов",
+    register: "Зарегистрироваться", login: "Войти", haveAcc: "Уже есть аккаунт?", noAcc: "Нет аккаунта?",
+    teacherNote: "Учительский доступ выдаёт администратор: зарегистрируйтесь как ученик и попросите админа сменить вам роль.",
+    logout: "Выйти",
+    stTitle: "Запись к Support Teacher", stLead: "Выберите свободное время. Занятые ячейки уже забронированы другими учениками.",
+    myBookings: "Ваши записи:", noBookings: "У вас пока нет записей.",
+    mine: "Вы записаны · отменить", taken: "Занято", past: "Время прошло", free: "Свободно · записаться",
+    count: (a, b) => `Записей: ${a} из ${b}`, pastShort: "Прошло", freeShort: "Свободно", noProfile: "профиль не найден",
+    move: "Перенести", del: "Удалить",
+    tTitle: "Записи учеников", tLead: "Видно, кто и на какое время записан. Записи можно переносить и удалять.",
+    aTitle: "Панель администратора", schedule: "Расписание", users: "Пользователи", settings: "Настройки",
+    noUsers: "Пока нет зарегистрированных пользователей.",
+    usersNote: "Чтобы сделать человека учителем, он регистрируется как ученик, а вы меняете ему роль здесь.",
+    roleOf: "Роль:", times: "Время приёма", timesNote: "Одинаково для каждого дня. Даты сдвигаются автоматически каждый день.",
+    start: "Начало", end: "Конец", addTime: "+ Добавить время", daysLbl: "Сколько дней вперёд показывать (включая сегодня)", save: "Сохранить",
+    eNoTimes: "Добавьте хотя бы одно время", eTimes: "Проверьте время: начало должно быть раньше конца", eDays: "Количество дней — от 1 до 14",
+    saved: "Настройки сохранены",
+    qBook: "Записаться?", book: "Записаться", qCancel: "Отменить запись?", freed: "время освободится для других.", cancel: "Отменить запись",
+    qDel: "Удалить запись?", back: "Назад", moveTitle: "Перенести запись", now: "сейчас", newTime: "Новое время", noFree: "Нет свободного времени для переноса",
+    moved: "Запись перенесена", booked: "Вы записаны", canceled: "Запись отменена", deleted: "Запись удалена", roleChanged: "Роль изменена",
+    eCred: "Неверный номер или пароль", eExists: "Этот номер уже зарегистрирован — войдите", eWeak: "Пароль — минимум 6 символов",
+    eNet: "Нет соединения с интернетом", eTaken: "Это время уже заняли — выберите другое", ePerm: "Нет доступа к этому действию", eErr: "Ошибка: ",
+    ePhone: "Введите номер телефона полностью", eName: "Введите имя",
+    eNotAdmin: "У этого аккаунта нет прав администратора", eNotTeacher: "Этот аккаунт не учительский. Войдите во вкладке «Ученик»",
+    loading: "Загрузка…", eConn: "Не удалось подключиться к базе. Проверьте интернет и настройки Firebase.",
+    demo: "Демо-режим: данные хранятся только на этом устройстве. Быстрый вход:", demoReset: "Сбросить демо",
+    wd: ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"], today: "сегодня", tomorrow: "завтра"
+  },
+  uz: {
+    center: "O‘quv markazi", brandSub: "Support Teacher’ga yozilish",
+    student: "O‘quvchi", teacher: "O‘qituvchi", admin: "Admin", adminFull: "Administrator",
+    regTitle: "O‘quvchi ro‘yxatdan o‘tishi", loginStudent: "O‘quvchi uchun kirish", loginTeacher: "O‘qituvchi uchun kirish", loginAdmin: "Administrator uchun kirish",
+    name: "Ism va familiya", namePh: "Masalan, Aziz Karimov", phone: "Telefon raqami", pass: "Parol", passPh: "Kamida 6 ta belgi",
+    register: "Ro‘yxatdan o‘tish", login: "Kirish", haveAcc: "Akkauntingiz bormi?", noAcc: "Akkauntingiz yo‘qmi?",
+    teacherNote: "O‘qituvchi huquqini administrator beradi: o‘quvchi sifatida ro‘yxatdan o‘ting va administratordan rolingizni o‘zgartirishni so‘rang.",
+    logout: "Chiqish",
+    stTitle: "Support Teacher’ga yozilish", stLead: "Bo‘sh vaqtni tanlang. Band kataklar boshqa o‘quvchilar tomonidan bron qilingan.",
+    myBookings: "Sizning yozuvlaringiz:", noBookings: "Hozircha yozuvlaringiz yo‘q.",
+    mine: "Siz yozilgansiz · bekor qilish", taken: "Band", past: "Vaqt o‘tgan", free: "Bo‘sh · yozilish",
+    count: (a, b) => `Yozuvlar: ${a} / ${b}`, pastShort: "O‘tgan", freeShort: "Bo‘sh", noProfile: "profil topilmadi",
+    move: "Ko‘chirish", del: "O‘chirish",
+    tTitle: "O‘quvchilar yozuvlari", tLead: "Kim qaysi vaqtga yozilgani ko‘rinadi. Yozuvlarni ko‘chirish va o‘chirish mumkin.",
+    aTitle: "Administrator paneli", schedule: "Jadval", users: "Foydalanuvchilar", settings: "Sozlamalar",
+    noUsers: "Hozircha ro‘yxatdan o‘tgan foydalanuvchilar yo‘q.",
+    usersNote: "O‘qituvchi qilish uchun u o‘quvchi sifatida ro‘yxatdan o‘tadi, siz esa bu yerda uning rolini o‘zgartirasiz.",
+    roleOf: "Rol:", times: "Qabul vaqti", timesNote: "Har kun uchun bir xil. Sanalar har kuni avtomatik siljiydi.",
+    start: "Boshlanishi", end: "Tugashi", addTime: "+ Vaqt qo‘shish", daysLbl: "Necha kun oldinga ko‘rsatish (bugun bilan)", save: "Saqlash",
+    eNoTimes: "Kamida bitta vaqt qo‘shing", eTimes: "Vaqtni tekshiring: boshlanishi tugashidan oldin bo‘lishi kerak", eDays: "Kunlar soni 1 dan 14 gacha",
+    saved: "Sozlamalar saqlandi",
+    qBook: "Yozilasizmi?", book: "Yozilish", qCancel: "Yozuvni bekor qilasizmi?", freed: "vaqt boshqalar uchun bo‘shaydi.", cancel: "Bekor qilish",
+    qDel: "Yozuvni o‘chirasizmi?", back: "Orqaga", moveTitle: "Yozuvni ko‘chirish", now: "hozir", newTime: "Yangi vaqt", noFree: "Ko‘chirish uchun bo‘sh vaqt yo‘q",
+    moved: "Yozuv ko‘chirildi", booked: "Siz yozildingiz", canceled: "Yozuv bekor qilindi", deleted: "Yozuv o‘chirildi", roleChanged: "Rol o‘zgartirildi",
+    eCred: "Raqam yoki parol noto‘g‘ri", eExists: "Bu raqam allaqachon ro‘yxatdan o‘tgan — kiring", eWeak: "Parol kamida 6 ta belgidan iborat bo‘lishi kerak",
+    eNet: "Internet aloqasi yo‘q", eTaken: "Bu vaqt band qilindi — boshqasini tanlang", ePerm: "Bu amalga ruxsat yo‘q", eErr: "Xato: ",
+    ePhone: "Telefon raqamini to‘liq kiriting", eName: "Ismingizni kiriting",
+    eNotAdmin: "Bu akkauntda administrator huquqi yo‘q", eNotTeacher: "Bu o‘qituvchi akkaunti emas. «O‘quvchi» bo‘limidan kiring",
+    loading: "Yuklanmoqda…", eConn: "Bazaga ulanib bo‘lmadi. Internet va Firebase sozlamalarini tekshiring.",
+    demo: "Demo rejim: ma’lumotlar faqat shu qurilmada saqlanadi. Tez kirish:", demoReset: "Demoni tiklash",
+    wd: ["yakshanba","dushanba","seshanba","chorshanba","payshanba","juma","shanba"], today: "bugun", tomorrow: "ertaga"
+  }
+};
+let lang = "ru";
+try { const l = localStorage.getItem("uc-lang"); if (I18N[l]) lang = l; } catch (e) {}
+const T = k => I18N[lang][k];
+const roleName = r => r === "admin" ? T("adminFull") : T(r) || "";
+
+const FLAG = {
+  ru: `<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039a6"/><rect y="13.33" width="30" height="6.67" fill="#d52b1e"/></svg>`,
+  uz: `<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect width="30" height="6.4" fill="#0099b5"/><rect y="13.6" width="30" height="6.4" fill="#1eb53a"/><rect y="6.4" width="30" height=".45" fill="#ce1126"/><rect y="13.15" width="30" height=".45" fill="#ce1126"/><circle cx="5" cy="3.2" r="2.3" fill="#fff"/><circle cx="5.8" cy="3.2" r="2" fill="#0099b5"/><g fill="#fff">${[[1.4,[11.4,12.7,14]],[3.1,[10.1,11.4,12.7,14]],[4.8,[8.8,10.1,11.4,12.7,14]]].map(([y,xs])=>xs.map(x=>`<circle cx="${x}" cy="${y}" r=".42"/>`).join("")).join("")}</g></svg>`
+};
+const langSwitch = () => `<div class="lang" role="group" aria-label="Язык / Til">${["ru","uz"].map(l => `<button type="button" data-lang="${l}" class="${lang === l ? "on" : ""}" aria-pressed="${lang === l}">${FLAG[l]}${l.toUpperCase()}</button>`).join("")}</div>`;
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const normPhone = p => { let d = String(p).replace(/\D/g, ""); if (d.length === 9) d = "998" + d; return d; };
+const fmtPhone = p => { const d = normPhone(p); return d.length === 12 && d.startsWith("998") ? `+998 ${d.slice(3,5)} ${d.slice(5,8)}-${d.slice(8,10)}-${d.slice(10)}` : "+" + d; };
+const days = n => { const out = [], t = new Date(); t.setHours(0,0,0,0); for (let i = 0; i < n; i++) { const d = new Date(t); d.setDate(t.getDate() + i); out.push(d); } return out; };
+const dayTitle = (d, i) => `${pad(d.getDate())}.${pad(d.getMonth()+1)} · ${T("wd")[d.getDay()]}${i === 0 ? " · " + T("today") : i === 1 ? " · " + T("tomorrow") : ""}`;
+const fmtDate = s => { const [, m, d] = s.split("-"); return `${d}.${m}`; };
+const slotId = (date, time) => date + "_" + time.slice(0, 5).replace(":", "");
+const isPast = (date, time) => new Date(date + "T" + time.slice(0, 5) + ":00") < new Date();
+const dash = t => t.replace("-", "–");
+
+function errText(e) {
+  const c = e && (e.code || e.message) || "";
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)) return T("eCred");
+  if (/email-already-in-use/.test(c)) return T("eExists");
+  if (/weak-password/.test(c)) return T("eWeak");
+  if (/network/.test(c)) return T("eNet");
+  if (/taken/.test(c)) return T("eTaken");
+  if (/permission/.test(c)) return T("ePerm");
+  if (c === "no-name") return T("eName");
+  return T("eErr") + c;
+}
+
+/* ====== ДЕМО-БАЗА (в памяти + на устройстве) ====== */
+function demoBackend() {
+  const KEY = "uc-support-demo-v1";
+  let st = null;
+  try { st = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!st) {
+    const d = days(3).map(ymd);
+    st = { me: null, config: DEFAULT_CFG, slots: {}, users: {
+      a1: { name: "Администратор", phone: "998900000001", role: "admin", pass: "admin1" },
+      t1: { name: "Дилноза (Support Teacher)", phone: "998900000002", role: "teacher", pass: "teacher1" },
+      s1: { name: "Азиз Каримов", phone: "998901112233", role: "student", pass: "123456" },
+      s2: { name: "Малика Юсупова", phone: "998935554411", role: "student", pass: "123456" },
+      s3: { name: "Тимур Ахмедов", phone: "998977001020", role: "student", pass: "123456" } } };
+    [[d[1], "14:30-15:00", "s2"], [d[2], "14:00-14:30", "s3"], [d[2], "15:30-16:00", "s1"]]
+      .forEach(([date, time, uid]) => st.slots[slotId(date, time)] = { uid, date, time });
+  }
+  const L = { auth: () => {}, slots: [], users: [], config: [] };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const prof = uid => uid && st.users[uid] ? { uid, name: st.users[uid].name, phone: st.users[uid].phone, role: st.users[uid].role } : null;
+  const pick = f => { const m = {}; for (const [k, v] of Object.entries(st.slots)) if (v.date >= f.from && v.date <= f.to) m[k] = { ...v }; return m; };
+  const pubUsers = () => { const m = {}; for (const k in st.users) m[k] = prof(k); return m; };
+  const emit = () => { save(); L.slots.forEach(f => f.cb(pick(f))); L.users.forEach(cb => cb(pubUsers())); L.config.forEach(cb => cb({ ...st.config })); };
+  const wait = () => new Promise(r => setTimeout(r, 120));
+  return {
+    demo: true,
+    init(cb) { L.auth = cb; cb(prof(st.me)); },
+    async register(name, phone, pass) {
+      await wait();
+      if (Object.values(st.users).some(u => u.phone === phone)) throw { code: "email-already-in-use" };
+      if (pass.length < 6) throw { code: "weak-password" };
+      const uid = "u" + Date.now(); st.users[uid] = { name, phone, role: "student", pass }; st.me = uid; emit(); L.auth(prof(uid));
+    },
+    async login(phone, pass) {
+      await wait();
+      const e = Object.entries(st.users).find(([, u]) => u.phone === phone && u.pass === pass);
+      if (!e) throw { code: "invalid-credential" };
+      st.me = e[0]; save(); L.auth(prof(e[0]));
+    },
+    async logout() { st.me = null; save(); L.auth(null); },
+    watchConfig(cb) { L.config.push(cb); cb({ ...st.config }); return () => { L.config = L.config.filter(x => x !== cb); }; },
+    watchSlots(from, to, cb) { const f = { from, to, cb }; L.slots.push(f); cb(pick(f)); return () => { L.slots = L.slots.filter(x => x !== f); }; },
+    watchUsers(cb) { L.users.push(cb); cb(pubUsers()); return () => { L.users = L.users.filter(x => x !== cb); }; },
+    async book(id, date, time) { await wait(); if (st.slots[id]) throw { code: "taken" }; st.slots[id] = { uid: st.me, date, time }; emit(); },
+    async cancel(id) { await wait(); delete st.slots[id]; emit(); },
+    async move(oldId, newId, date, time) { await wait(); if (st.slots[newId]) throw { code: "taken" }; st.slots[newId] = { ...st.slots[oldId], date, time }; delete st.slots[oldId]; emit(); },
+    async setRole(uid, role) { await wait(); st.users[uid].role = role; emit(); },
+    async saveConfig(c) { await wait(); st.config = c; emit(); },
+    quick(role) { const uid = { admin: "a1", teacher: "t1", student: "s1" }[role]; if (!st.users[uid]) return; st.me = uid; save(); L.auth(prof(uid)); },
+    reset() { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
+  };
+}
+
+/* ====== FIREBASE (общая база для всех) ====== */
+async function firebaseBackend(cfg) {
+  const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const [{ initializeApp }, A, F] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
+  const app = initializeApp(cfg), auth = A.getAuth(app), db = F.getFirestore(app);
+  const email = p => p + "@uc-booking.app";
+  let authCb = () => {}, registering = false;
+  const load = async u => {
+    if (!u) return authCb(null);
+    const s = await F.getDoc(F.doc(db, "users", u.uid));
+    authCb(s.exists() ? { uid: u.uid, ...s.data() } : null);
+  };
+  const onErr = e => toast(errText(e));
+  return {
+    demo: false,
+    init(cb) { authCb = cb; A.onAuthStateChanged(auth, u => { if (!registering) load(u).catch(onErr); }); },
+    async register(name, phone, pass) {
+      registering = true;
+      try {
+        const c = await A.createUserWithEmailAndPassword(auth, email(phone), pass);
+        await F.setDoc(F.doc(db, "users", c.user.uid), { name, phone, role: "student", createdAt: F.serverTimestamp() });
+        await load(c.user);
+      } finally { registering = false; }
+    },
+    async login(phone, pass) { await A.signInWithEmailAndPassword(auth, email(phone), pass); },
+    async logout() { await A.signOut(auth); },
+    watchConfig(cb) { return F.onSnapshot(F.doc(db, "config", "settings"), s => cb(s.exists() ? s.data() : { ...DEFAULT_CFG }), onErr); },
+    watchSlots(from, to, cb) {
+      const q = F.query(F.collection(db, "slots"), F.where("date", ">=", from), F.where("date", "<=", to));
+      return F.onSnapshot(q, s => { const m = {}; s.forEach(d => m[d.id] = d.data()); cb(m); }, onErr);
+    },
+    watchUsers(cb) { return F.onSnapshot(F.collection(db, "users"), s => { const m = {}; s.forEach(d => m[d.id] = { uid: d.id, ...d.data() }); cb(m); }, onErr); },
+    async book(id, date, time) {
+      await F.runTransaction(db, async t => {
+        const r = F.doc(db, "slots", id), s = await t.get(r);
+        if (s.exists()) throw { code: "taken" };
+        t.set(r, { uid: auth.currentUser.uid, date, time, createdAt: F.serverTimestamp() });
+      });
+    },
+    async cancel(id) { await F.deleteDoc(F.doc(db, "slots", id)); },
+    async move(oldId, newId, date, time) {
+      await F.runTransaction(db, async t => {
+        const o = F.doc(db, "slots", oldId), n = F.doc(db, "slots", newId);
+        const os = await t.get(o), ns = await t.get(n);
+        if (ns.exists()) throw { code: "taken" };
+        if (!os.exists()) return;
+        t.set(n, { uid: os.data().uid, date, time, createdAt: F.serverTimestamp() });
+        t.delete(o);
+      });
+    },
+    async setRole(uid, role) { await F.updateDoc(F.doc(db, "users", uid), { role }); },
+    async saveConfig(c) { await F.setDoc(F.doc(db, "config", "settings"), c); }
+  };
+}
+
+/* ====== СОСТОЯНИЕ ====== */
+let api = null, me = null, cfg = { ...DEFAULT_CFG }, slots = {}, users = {};
+let unsubS = null, unsubU = null, unsubC = null, rangeKey = "";
+let tab = "student", mode = "login", loginErr = "", loginTab = null, adminTab = "schedule", draft = null;
+
+const dayList = () => days(Math.max(1, Math.min(14, +cfg.days || 3)));
+function subSlots() {
+  if (unsubS) unsubS();
+  const ds = dayList().map(ymd); rangeKey = ds[0] + ds[ds.length - 1];
+  unsubS = api.watchSlots(ds[0], ds[ds.length - 1], m => { slots = m; render(); });
+}
+function onAuth(p) {
+  if (p && loginTab) {
+    const need = loginTab; loginTab = null;
+    if ((need === "teacher" && p.role === "student") || (need === "admin" && p.role !== "admin")) {
+      loginErr = need === "admin" ? "eNotAdmin" : "eNotTeacher";
+      api.logout(); return;
+    }
+  }
+  loginTab = null;
+  [unsubS, unsubU, unsubC].forEach(u => u && u());
+  unsubS = unsubU = unsubC = null; slots = {}; users = {}; draft = null; adminTab = "schedule";
+  me = p;
+  if (me) {
+    unsubC = api.watchConfig(c => {
+      const prevDays = cfg.days; cfg = { ...DEFAULT_CFG, ...c };
+      if (!unsubS || prevDays !== cfg.days) subSlots();
+      render();
+    });
+    if (me.role !== "student") unsubU = api.watchUsers(u => { users = u; if (users[me.uid]) me = { ...me, role: users[me.uid].role }; render(); });
+  }
+  render();
+}
+
+/* ====== ЭКРАНЫ ====== */
+const brand = () => `<div class="brand"><i>ST</i><div>${T("center")}<span>${T("brandSub")}</span></div></div>`;
+function loginView() {
+  const reg = tab === "student" && mode === "register";
+  const t = v => `<button type="button" data-act="tab" data-v="${v}" class="${tab === v ? "on" : ""}">${T(v)}</button>`;
+  const title = reg ? T("regTitle") : tab === "student" ? T("loginStudent") : tab === "teacher" ? T("loginTeacher") : T("loginAdmin");
+  return `<div class="auth">
+    <div class="authtop">${brand()}${langSwitch()}</div>
+    <div class="tabs">${t("student")}${t("teacher")}${t("admin")}</div>
+    <form class="card" id="${reg ? "regForm" : "loginForm"}" autocomplete="on">
+      <h2>${title}</h2>
+      ${reg ? `<label for="fName">${T("name")}</label><input class="in" id="fName" name="name" required autocomplete="name" placeholder="${esc(T("namePh"))}">` : ""}
+      <label for="fPhone">${T("phone")}</label>
+      <input class="in" id="fPhone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="+998 90 123-45-67">
+      <label for="fPass">${T("pass")}</label>
+      <input class="in" id="fPass" name="pass" type="password" required minlength="6" autocomplete="${reg ? "new-password" : "current-password"}" placeholder="${esc(T("passPh"))}">
+      <p class="err" id="err">${loginErr ? esc(T(loginErr)) : ""}</p>
+      <button class="btn" style="width:100%;margin-top:6px">${reg ? T("register") : T("login")}</button>
+    </form>
+    <p class="muted" style="font-size:14px;margin-top:14px">${
+      tab === "student" ? (reg ? `${T("haveAcc")} <button class="link" data-act="mode" data-v="login">${T("login")}</button>` : `${T("noAcc")} <button class="link" data-act="mode" data-v="register">${T("register")}</button>`)
+      : T("teacherNote")}</p>
+  </div>`;
+}
+function header() {
+  return `<header class="top">${brand()}
+    <div class="who">${langSwitch()}<span>${esc(me.name)} <span class="badge">${roleName(me.role)}</span></span><button class="btn ghost sm" data-act="logout">${T("logout")}</button></div></header>`;
+}
+function studentView() {
+  const ds = dayList();
+  const mine = Object.entries(slots).filter(([, s]) => s.uid === me.uid && !isPast(s.date, s.time)).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  return `<h1>${T("stTitle")}</h1>
+    <p class="muted">${T("stLead")}</p>
+    <div class="summary">${mine.length ? T("myBookings") + " <b>" + mine.map(([, s]) => esc(fmtDate(s.date) + ", " + dash(s.time))).join("; ") + "</b>" : T("noBookings")}</div>
+    ${ds.map((d, i) => { const date = ymd(d); return `<section class="day"><div class="dayh"><h2>${dayTitle(d, i)}</h2></div><div class="slots">${
+      cfg.times.map(time => {
+        const id = slotId(date, time), s = slots[id], past = isPast(date, time), tm = esc(dash(time));
+        if (s && s.uid === me.uid) return `<button class="slot mine" data-act="cancel" data-id="${id}" data-date="${date}" data-time="${esc(time)}"><b>${tm}</b><span>${T("mine")}</span></button>`;
+        if (s) return `<div class="slot taken"><b>${tm}</b><span>${T("taken")}</span></div>`;
+        if (past) return `<div class="slot past"><b>${tm}</b><span>${T("past")}</span></div>`;
+        return `<button class="slot free" data-act="book" data-id="${id}" data-date="${date}" data-time="${esc(time)}"><b>${tm}</b><span>${T("free")}</span></button>`;
+      }).join("")}</div></section>`; }).join("")}`;
+}
+function scheduleView() {
+  return dayList().map((d, i) => {
+    const date = ymd(d), cnt = cfg.times.filter(t => slots[slotId(date, t)]).length;
+    return `<section class="day"><div class="dayh"><h2>${dayTitle(d, i)}</h2><span class="muted" style="font-size:14px">${T("count")(cnt, cfg.times.length)}</span></div><div class="rows">${
+      cfg.times.map(time => {
+        const id = slotId(date, time), s = slots[id], past = isPast(date, time);
+        if (!s) return `<div class="row empty"><div class="t">${esc(dash(time))}</div><div class="p">${past ? T("pastShort") : T("freeShort")}</div><div></div></div>`;
+        const u = users[s.uid];
+        return `<div class="row"><div class="t">${esc(dash(time))}</div>
+          <div class="p">${esc(u ? u.name : T("student"))}<small>${u ? esc(fmtPhone(u.phone)) : T("noProfile")}</small></div>
+          <div class="acts"><button class="btn ghost sm" data-act="move" data-id="${id}">${T("move")}</button><button class="btn ghost sm" data-act="del" data-id="${id}">${T("del")}</button></div></div>`;
+      }).join("")}</div></section>`;
+  }).join("");
+}
+const teacherView = () => `<h1>${T("tTitle")}</h1><p class="muted">${T("tLead")}</p>${scheduleView()}`;
+function usersView() {
+  const order = ["admin", "teacher", "student"];
+  const list = Object.values(users).filter(Boolean).sort((a, b) => a.role === b.role ? (a.name || "").localeCompare(b.name || "", "ru") : order.indexOf(a.role) - order.indexOf(b.role));
+  if (!list.length) return `<p class="muted">${T("noUsers")}</p>`;
+  return `<p class="muted">${T("usersNote")}</p>
+    <div class="rows ulist">${list.map(u => `<div class="row"><div class="p">${esc(u.name)}<small>${esc(fmtPhone(u.phone))}</small></div>
+      <select class="sel" data-role="${esc(u.uid)}" aria-label="${T("roleOf")} ${esc(u.name)}" ${u.uid === me.uid ? "disabled" : ""}>
+        ${order.slice().reverse().map(k => `<option value="${k}" ${u.role === k ? "selected" : ""}>${roleName(k)}</option>`).join("")}
+      </select></div>`).join("")}</div>`;
+}
+function settingsView() {
+  if (!draft) draft = { times: cfg.times.map(t => t.split("-")), days: cfg.days };
+  return `<div class="card"><h2>${T("times")}</h2><p class="muted" style="font-size:14px;margin:4px 0 14px">${T("timesNote")}</p>
+    ${draft.times.map(([a, b], i) => `<div class="trow"><input class="in" type="time" value="${esc(a)}" data-ti="${i}" data-k="0" aria-label="${T("start")}"><span>–</span><input class="in" type="time" value="${esc(b)}" data-ti="${i}" data-k="1" aria-label="${T("end")}"><button class="btn ghost sm" data-act="rmtime" data-i="${i}" aria-label="${T("del")}">✕</button></div>`).join("")}
+    <button class="btn ghost sm" data-act="addtime">${T("addTime")}</button>
+    <label for="fDays" style="margin-top:20px">${T("daysLbl")}</label>
+    <input class="in" id="fDays" type="number" min="1" max="14" value="${esc(draft.days)}" style="max-width:120px">
+    <p class="err" id="cfgErr"></p>
+    <button class="btn" data-act="savecfg">${T("save")}</button></div>`;
+}
+function adminView() {
+  const t = v => `<button type="button" data-act="atab" data-v="${v}" class="${adminTab === v ? "on" : ""}">${T(v)}</button>`;
+  return `<h1>${T("aTitle")}</h1>
+    <div class="tabs">${t("schedule")}${t("users")}${t("settings")}</div>
+    ${adminTab === "schedule" ? scheduleView() : adminTab === "users" ? usersView() : settingsView()}`;
+}
+function renderDemo() {
+  if (!api || !api.demo) return;
+  $("#demo").innerHTML = `<div class="demo"><div class="wrap"><span>${T("demo")}</span>
+    <button data-q="student">${T("student")}</button><button data-q="teacher">${T("teacher")}</button><button data-q="admin">${T("admin")}</button><button data-q="reset">${T("demoReset")}</button></div></div>`;
+}
+function render() {
+  document.documentElement.lang = lang;
+  const app = $("#app");
+  if (!api) { app.innerHTML = `<p class="muted">${T("loading")}</p>`; return; }
+  if (!me) {
+    const keep = {}; app.querySelectorAll("form input").forEach(i => keep[i.id] = i.value);
+    app.innerHTML = loginView();
+    for (const id in keep) { const el = document.getElementById(id); if (el) el.value = keep[id]; }
+    return;
+  }
+  app.innerHTML = header() + (me.role === "student" ? studentView() : me.role === "teacher" ? teacherView() : adminView());
+}
+
+/* ====== ДИАЛОГИ ====== */
+let toastT;
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2800); }
+function closeModal() { $("#modal").classList.remove("on"); $("#mbox").innerHTML = ""; }
+function openModal(html, onOk) {
+  $("#mbox").innerHTML = html; $("#modal").classList.add("on");
+  const ok = $("#mOk"); if (ok) ok.focus();
+  $("#mbox").onclick = async e => {
+    if (e.target.closest("[data-m=cancel]")) return closeModal();
+    if (e.target.closest("#mOk")) {
+      const b = $("#mOk"); b.disabled = true;
+      try { await onOk(); closeModal(); } catch (err) { toast(errText(err)); b.disabled = false; }
+    }
+  };
+}
+function confirmBox(title, text, okLabel, fn) {
+  openModal(`<h2>${esc(title)}</h2><p class="muted">${esc(text)}</p><div class="acts"><button class="btn ghost" data-m="cancel">${T("back")}</button><button class="btn" id="mOk">${esc(okLabel)}</button></div>`, fn);
+}
+function moveBox(id) {
+  const s = slots[id]; if (!s) return;
+  const u = users[s.uid], opts = [];
+  dayList().forEach(d => { const date = ymd(d); cfg.times.forEach(time => { const nid = slotId(date, time); if (!slots[nid] && !isPast(date, time)) opts.push([nid, date, time]); }); });
+  if (!opts.length) return toast(T("noFree"));
+  openModal(`<h2>${T("moveTitle")}</h2><p class="muted">${esc(u ? u.name : T("student"))}: ${T("now")} ${esc(fmtDate(s.date) + ", " + dash(s.time))}</p>
+    <label for="mSel">${T("newTime")}</label><select class="sel in" id="mSel">${opts.map(([nid, date, time]) => `<option value="${nid}|${date}|${esc(time)}">${esc(fmtDate(date) + ", " + dash(time))}</option>`).join("")}</select>
+    <div class="acts"><button class="btn ghost" data-m="cancel">${T("back")}</button><button class="btn" id="mOk">${T("move")}</button></div>`,
+    async () => { const [nid, date, time] = $("#mSel").value.split("|"); await api.move(id, nid, date, time); toast(T("moved")); });
+}
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+/* ====== СОБЫТИЯ ====== */
+const app = $("#app");
+app.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, phone = normPhone(f.phone.value), pass = f.pass.value, errEl = $("#err"), btn = f.querySelector("button.btn");
+  if (phone.length < 9) { errEl.textContent = T("ePhone"); return; }
+  if (pass.length < 6) { errEl.textContent = T("eWeak"); return; }
+  loginErr = ""; btn.disabled = true; errEl.textContent = "";
+  try {
+    if (f.id === "regForm") {
+      const name = f.name.value.trim();
+      if (name.length < 2) throw { code: "no-name" };
+      await api.register(name, phone, pass);
+    } else { loginTab = tab; await api.login(phone, pass); }
+  } catch (err) {
+    loginTab = null; const el = $("#err"); if (el) el.textContent = errText(err);
+    const b = document.querySelector("#app form button.btn"); if (b) b.disabled = false;
+  }
+});
+app.addEventListener("change", async e => {
+  const sel = e.target.closest("[data-role]");
+  if (sel) { try { await api.setRole(sel.dataset.role, sel.value); toast(T("roleChanged")); } catch (err) { toast(errText(err)); render(); } }
+  if (e.target.id === "fDays" && draft) draft.days = +e.target.value;
+});
+app.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.ti !== undefined && draft) draft.times[+t.dataset.ti][+t.dataset.k] = t.value;
+  if (t.id === "fDays" && draft) draft.days = +t.value;
+});
+app.addEventListener("click", async e => {
+  const lb = e.target.closest("[data-lang]");
+  if (lb) { lang = lb.dataset.lang; try { localStorage.setItem("uc-lang", lang); } catch (er) {} render(); renderDemo(); return; }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const d = b.dataset;
+  switch (d.act) {
+    case "tab": tab = d.v; mode = "login"; loginErr = ""; render(); break;
+    case "mode": mode = d.v; loginErr = ""; render(); break;
+    case "logout": api.logout(); break;
+    case "atab": adminTab = d.v; draft = null; render(); break;
+    case "book":
+      confirmBox(T("qBook"), `${fmtDate(d.date)}, ${dash(d.time)}`, T("book"), async () => { await api.book(d.id, d.date, d.time); toast(T("booked")); }); break;
+    case "cancel":
+      confirmBox(T("qCancel"), `${fmtDate(d.date)}, ${dash(d.time)} — ${T("freed")}`, T("cancel"), async () => { await api.cancel(d.id); toast(T("canceled")); }); break;
+    case "del": {
+      const s = slots[d.id]; if (!s) break; const u = users[s.uid];
+      confirmBox(T("qDel"), `${u ? u.name : T("student")} — ${fmtDate(s.date)}, ${dash(s.time)}`, T("del"), async () => { await api.cancel(d.id); toast(T("deleted")); }); break;
+    }
+    case "move": moveBox(d.id); break;
+    case "addtime": { const last = draft.times[draft.times.length - 1]; draft.times.push(last ? [last[1], last[1]] : ["14:00", "14:30"]); render(); break; }
+    case "rmtime": draft.times.splice(+d.i, 1); render(); break;
+    case "savecfg": {
+      const err = $("#cfgErr"), times = draft.times.filter(([a, c]) => a || c);
+      if (!times.length) { err.textContent = T("eNoTimes"); break; }
+      if (times.some(([a, c]) => !a || !c || a >= c)) { err.textContent = T("eTimes"); break; }
+      const n = Math.round(draft.days);
+      if (!(n >= 1 && n <= 14)) { err.textContent = T("eDays"); break; }
+      const list = [...new Set(times.sort((x, y) => x[0] < y[0] ? -1 : 1).map(([a, c]) => a + "-" + c))];
+      b.disabled = true;
+      try { await api.saveConfig({ times: list, days: n }); draft = null; toast(T("saved")); render(); } catch (er) { toast(errText(er)); b.disabled = false; }
+      break;
+    }
+  }
+});
+
+/* Каждую минуту: обновить прошедшие слоты, а после полуночи — сдвинуть даты */
+setInterval(() => {
+  if (!me) return;
+  const ds = dayList().map(ymd);
+  if (ds[0] + ds[ds.length - 1] !== rangeKey) subSlots();
+  else if (!$("#modal").classList.contains("on") && !(adminTab === "settings" && me.role === "admin")) render();
+}, 60000);
+
+/* ====== ЗАПУСК ====== */
+render();
+(async () => {
+  try { api = FIREBASE_CONFIG ? await firebaseBackend(FIREBASE_CONFIG) : demoBackend(); }
+  catch (e) { app.innerHTML = `<p class="err">${T("eConn")}</p>`; return; }
+  renderDemo();
+  $("#demo").addEventListener("click", e => { const q = e.target.dataset.q; if (!q) return; if (q === "reset") api.reset(); else { closeModal(); api.quick(q); } });
+  api.init(onAuth);
+})();
+}
+</script>
+
+</body>
+</html>
