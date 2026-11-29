@@ -87,6 +87,7 @@ label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
 .lang svg{width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none}
 .authtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+.tg{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;padding:14px 16px}.tg p{margin:2px 0 0;font-size:14px}
 @media (max-width:600px){.tabs button{font-size:13px;padding:0 4px}.who .btn{margin-left:auto}.row{grid-template-columns:1fr auto}.row .acts{grid-column:1/-1}.ulist .row{grid-template-columns:1fr}}
 </style>
 </head>
@@ -110,6 +111,8 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "255905306863",
   appId: "1:255905306863:web:9ee21c5736a23df9b4e31a"
 };
+/* Логин Telegram-бота без @. Пусто — блок Telegram скрыт. */
+const BOT_USERNAME = "";
 
 const DEFAULT_CFG = { times: ["14:00-14:30", "14:30-15:00", "15:30-16:00"], days: 3 };
 
@@ -145,6 +148,10 @@ const I18N = {
     eNotAdmin: "У этого аккаунта нет прав администратора", eNotTeacher: "Этот аккаунт не учительский. Войдите во вкладке «Ученик»",
     loading: "Загрузка…", eConn: "Не удалось подключиться к базе. Проверьте интернет и настройки Firebase.",
     demo: "Демо-режим: данные хранятся только на этом устройстве. Быстрый вход:", demoReset: "Сбросить демо",
+    tgTitle: "Уведомления в Telegram", tgOn: "Telegram подключён ✓", tgConnect: "Подключить Telegram", tgDisconnect: "Отключить",
+    tgOffStudent: "Бот пришлёт подтверждение записи и напомнит за час до занятия.",
+    tgOffStaff: "Бот будет сообщать о новых записях, отменах и переносах.",
+    tgWait: "Откройте Telegram и нажмите «Start». Статус обновится в течение 5–15 минут.",
     wd: ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"], today: "сегодня", tomorrow: "завтра"
   },
   uz: {
@@ -177,6 +184,10 @@ const I18N = {
     eNotAdmin: "Bu akkauntda administrator huquqi yo‘q", eNotTeacher: "Bu o‘qituvchi akkaunti emas. «O‘quvchi» bo‘limidan kiring",
     loading: "Yuklanmoqda…", eConn: "Bazaga ulanib bo‘lmadi. Internet va Firebase sozlamalarini tekshiring.",
     demo: "Demo rejim: ma’lumotlar faqat shu qurilmada saqlanadi. Tez kirish:", demoReset: "Demoni tiklash",
+    tgTitle: "Telegram’da bildirishnomalar", tgOn: "Telegram ulangan ✓", tgConnect: "Telegram’ni ulash", tgDisconnect: "O‘chirish",
+    tgOffStudent: "Bot yozilishni tasdiqlaydi va darsdan bir soat oldin eslatadi.",
+    tgOffStaff: "Bot yangi yozuvlar, bekor qilish va ko‘chirishlar haqida xabar beradi.",
+    tgWait: "Telegram’ni oching va «Start» tugmasini bosing. Holat 5–15 daqiqada yangilanadi.",
     wd: ["yakshanba","dushanba","seshanba","chorshanba","payshanba","juma","shanba"], today: "bugun", tomorrow: "ertaga"
   }
 };
@@ -232,12 +243,12 @@ function demoBackend() {
     [[d[1], "14:30-15:00", "s2"], [d[2], "14:00-14:30", "s3"], [d[2], "15:30-16:00", "s1"]]
       .forEach(([date, time, uid]) => st.slots[slotId(date, time)] = { uid, date, time });
   }
-  const L = { auth: () => {}, slots: [], users: [], config: [] };
+  const L = { auth: () => {}, slots: [], users: [], config: [], me: [] };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
   const prof = uid => uid && st.users[uid] ? { uid, name: st.users[uid].name, phone: st.users[uid].phone, role: st.users[uid].role } : null;
   const pick = f => { const m = {}; for (const [k, v] of Object.entries(st.slots)) if (v.date >= f.from && v.date <= f.to) m[k] = { ...v }; return m; };
   const pubUsers = () => { const m = {}; for (const k in st.users) m[k] = prof(k); return m; };
-  const emit = () => { save(); L.slots.forEach(f => f.cb(pick(f))); L.users.forEach(cb => cb(pubUsers())); L.config.forEach(cb => cb({ ...st.config })); };
+  const emit = () => { save(); L.slots.forEach(f => f.cb(pick(f))); L.users.forEach(cb => cb(pubUsers())); L.config.forEach(cb => cb({ ...st.config })); L.me.forEach(f => st.users[f.uid] && f.cb({ role: st.users[f.uid].role, tgChatId: st.users[f.uid].tg })); };
   const wait = () => new Promise(r => setTimeout(r, 120));
   return {
     demo: true,
@@ -261,6 +272,9 @@ function demoBackend() {
     async book(id, date, time) { await wait(); if (st.slots[id]) throw { code: "taken" }; st.slots[id] = { uid: st.me, date, time }; emit(); },
     async cancel(id) { await wait(); delete st.slots[id]; emit(); },
     async move(oldId, newId, date, time) { await wait(); if (st.slots[newId]) throw { code: "taken" }; st.slots[newId] = { ...st.slots[oldId], date, time }; delete st.slots[oldId]; emit(); },
+    watchMe(uid, cb) { const f = { uid, cb }; L.me.push(f); if (st.users[uid]) cb({ role: st.users[uid].role, tgChatId: st.users[uid].tg }); return () => { L.me = L.me.filter(x => x !== f); }; },
+    async linkTg(uid) { await wait(); st.users[uid].tg = 1; emit(); },
+    async unlinkTg(uid) { await wait(); delete st.users[uid].tg; emit(); },
     async setRole(uid, role) { await wait(); st.users[uid].role = role; emit(); },
     async saveConfig(c) { await wait(); st.config = c; emit(); },
     quick(role) { const uid = { admin: "a1", teacher: "t1", student: "s1" }[role]; if (!st.users[uid]) return; st.me = uid; save(); L.auth(prof(uid)); },
@@ -318,6 +332,9 @@ async function firebaseBackend(cfg) {
         t.delete(o);
       });
     },
+    watchMe(uid, cb) { return F.onSnapshot(F.doc(db, "users", uid), s => cb(s.exists() ? s.data() : {}), onErr); },
+    async linkTg(uid, code, lng) { await F.updateDoc(F.doc(db, "users", uid), { tgCode: code, lang: lng }); },
+    async unlinkTg(uid) { await F.updateDoc(F.doc(db, "users", uid), { tgChatId: F.deleteField(), tgCode: F.deleteField() }); },
     async setRole(uid, role) { await F.updateDoc(F.doc(db, "users", uid), { role }); },
     async saveConfig(c) { await F.setDoc(F.doc(db, "config", "settings"), c); }
   };
@@ -325,7 +342,7 @@ async function firebaseBackend(cfg) {
 
 /* ====== СОСТОЯНИЕ ====== */
 let api = null, me = null, cfg = { ...DEFAULT_CFG }, slots = {}, users = {};
-let unsubS = null, unsubU = null, unsubC = null, rangeKey = "";
+let unsubS = null, unsubU = null, unsubC = null, unsubM = null, rangeKey = "", tgPending = false;
 let tab = "student", mode = "login", loginErr = "", loginTab = null, adminTab = "schedule", draft = null;
 
 const dayList = () => days(Math.max(1, Math.min(14, +cfg.days || 3)));
@@ -343,8 +360,8 @@ function onAuth(p) {
     }
   }
   loginTab = null;
-  [unsubS, unsubU, unsubC].forEach(u => u && u());
-  unsubS = unsubU = unsubC = null; slots = {}; users = {}; draft = null; adminTab = "schedule";
+  [unsubS, unsubU, unsubC, unsubM].forEach(u => u && u());
+  unsubS = unsubU = unsubC = unsubM = null; tgPending = false; slots = {}; users = {}; draft = null; adminTab = "schedule";
   me = p;
   if (me) {
     unsubC = api.watchConfig(c => {
@@ -352,12 +369,26 @@ function onAuth(p) {
       if (!unsubS || prevDays !== cfg.days) subSlots();
       render();
     });
-    if (me.role !== "student") unsubU = api.watchUsers(u => { users = u; if (users[me.uid]) me = { ...me, role: users[me.uid].role }; render(); });
+    unsubM = api.watchMe(me.uid, d => {
+      me = { ...me, role: d.role || me.role, tgChatId: d.tgChatId };
+      if (d.tgChatId) tgPending = false;
+      if (me.role !== "student" && !unsubU) unsubU = api.watchUsers(u => { users = u; render(); });
+      render();
+    });
+    if (me.role !== "student" && !unsubU) unsubU = api.watchUsers(u => { users = u; render(); });
   }
   render();
 }
 
 /* ====== ЭКРАНЫ ====== */
+function tgCard() {
+  if (!BOT_USERNAME) return "";
+  const on = !!me.tgChatId;
+  const text = on ? T("tgOn") : tgPending ? T("tgWait") : me.role === "student" ? T("tgOffStudent") : T("tgOffStaff");
+  return `<div class="card tg"><div><b>${T("tgTitle")}</b><p class="muted">${text}</p></div>${on
+    ? `<button class="btn ghost sm" data-act="tgoff">${T("tgDisconnect")}</button>`
+    : `<button class="btn sm" data-act="tgon">${T("tgConnect")}</button>`}</div>`;
+}
 const brand = () => `<div class="brand"><i>ST</i><div>${T("center")}<span>${T("brandSub")}</span></div></div>`;
 function loginView() {
   const reg = tab === "student" && mode === "register";
@@ -390,7 +421,7 @@ function studentView() {
   const mine = Object.entries(slots).filter(([, s]) => s.uid === me.uid && !isPast(s.date, s.time)).sort((a, b) => a[0] < b[0] ? -1 : 1);
   return `<h1>${T("stTitle")}</h1>
     <p class="muted">${T("stLead")}</p>
-    <div class="summary">${mine.length ? T("myBookings") + " <b>" + mine.map(([, s]) => esc(fmtDate(s.date) + ", " + dash(s.time))).join("; ") + "</b>" : T("noBookings")}</div>
+    <div class="summary">${mine.length ? T("myBookings") + " <b>" + mine.map(([, s]) => esc(fmtDate(s.date) + ", " + dash(s.time))).join("; ") + "</b>" : T("noBookings")}</div>${tgCard()}
     ${ds.map((d, i) => { const date = ymd(d); return `<section class="day"><div class="dayh"><h2>${dayTitle(d, i)}</h2></div><div class="slots">${
       cfg.times.map(time => {
         const id = slotId(date, time), s = slots[id], past = isPast(date, time), tm = esc(dash(time));
@@ -414,7 +445,7 @@ function scheduleView() {
       }).join("")}</div></section>`;
   }).join("");
 }
-const teacherView = () => `<h1>${T("tTitle")}</h1><p class="muted">${T("tLead")}</p>${scheduleView()}`;
+const teacherView = () => `<h1>${T("tTitle")}</h1><p class="muted">${T("tLead")}</p>${tgCard()}${scheduleView()}`;
 function usersView() {
   const order = ["admin", "teacher", "student"];
   const list = Object.values(users).filter(Boolean).sort((a, b) => a.role === b.role ? (a.name || "").localeCompare(b.name || "", "ru") : order.indexOf(a.role) - order.indexOf(b.role));
@@ -437,7 +468,7 @@ function settingsView() {
 }
 function adminView() {
   const t = v => `<button type="button" data-act="atab" data-v="${v}" class="${adminTab === v ? "on" : ""}">${T(v)}</button>`;
-  return `<h1>${T("aTitle")}</h1>
+  return `<h1>${T("aTitle")}</h1>${tgCard()}
     <div class="tabs">${t("schedule")}${t("users")}${t("settings")}</div>
     ${adminTab === "schedule" ? scheduleView() : adminTab === "users" ? usersView() : settingsView()}`;
 }
@@ -538,6 +569,15 @@ app.addEventListener("click", async e => {
       confirmBox(T("qDel"), `${u ? u.name : T("student")} — ${fmtDate(s.date)}, ${dash(s.time)}`, T("del"), async () => { await api.cancel(d.id); toast(T("deleted")); }); break;
     }
     case "move": moveBox(d.id); break;
+    case "tgon": {
+      const a = new Uint8Array(12); crypto.getRandomValues(a);
+      const code = Array.from(a, x => x.toString(16).padStart(2, "0")).join("");
+      b.disabled = true;
+      try { await api.linkTg(me.uid, code, lang); tgPending = true; render(); location.href = `https://t.me/${BOT_USERNAME}?start=${code}`; }
+      catch (er) { toast(errText(er)); b.disabled = false; }
+      break;
+    }
+    case "tgoff": try { await api.unlinkTg(me.uid); } catch (er) { toast(errText(er)); } break;
     case "addtime": { const last = draft.times[draft.times.length - 1]; draft.times.push(last ? [last[1], last[1]] : ["14:00", "14:30"]); render(); break; }
     case "rmtime": draft.times.splice(+d.i, 1); render(); break;
     case "savecfg": {
