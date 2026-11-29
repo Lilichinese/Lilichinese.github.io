@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Запись к Support Teacher</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: спокойный рабочий инструмент учебного центра
@@ -227,6 +232,8 @@ function errText(e) {
   return T("eErr") + c;
 }
 
+const cacheGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const cacheSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 /* ====== ДЕМО-БАЗА (в памяти + на устройстве) ====== */
 function demoBackend() {
   const KEY = "uc-support-demo-v1";
@@ -286,12 +293,18 @@ function demoBackend() {
 async function firebaseBackend(cfg) {
   const base = "https://www.gstatic.com/firebasejs/10.12.2/";
   const [{ initializeApp }, A, F] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
-  const app = initializeApp(cfg), auth = A.getAuth(app), db = F.getFirestore(app);
+  const app = initializeApp(cfg), auth = A.getAuth(app);
+  let db;
+  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
+  catch (e) { db = F.getFirestore(app); }
   const email = p => p + "@uc-booking.app";
   let authCb = () => {}, registering = false;
   const load = async u => {
     if (!u) return authCb(null);
+    const cached = cacheGet("uc-prof-" + u.uid);
+    if (cached) return authCb({ uid: u.uid, ...cached }); // мгновенно из кэша, свежие данные придут через watchMe
     const s = await F.getDoc(F.doc(db, "users", u.uid));
+    if (s.exists()) cacheSet("uc-prof-" + u.uid, s.data());
     authCb(s.exists() ? { uid: u.uid, ...s.data() } : null);
   };
   const onErr = e => toast(errText(e));
@@ -364,13 +377,17 @@ function onAuth(p) {
   unsubS = unsubU = unsubC = unsubM = null; tgPending = false; slots = {}; users = {}; draft = null; adminTab = "schedule";
   me = p;
   if (me) {
+    const cc = cacheGet("uc-cfg"); if (cc) cfg = { ...DEFAULT_CFG, ...cc };
+    subSlots();
     unsubC = api.watchConfig(c => {
-      const prevDays = cfg.days; cfg = { ...DEFAULT_CFG, ...c };
+      const prevDays = cfg.days; cfg = { ...DEFAULT_CFG, ...c }; cacheSet("uc-cfg", cfg);
       if (!unsubS || prevDays !== cfg.days) subSlots();
       render();
     });
     unsubM = api.watchMe(me.uid, d => {
-      me = { ...me, role: d.role || me.role, tgChatId: d.tgChatId };
+      if (!d.role) { cacheSet("uc-prof-" + me.uid, null); return; }
+      me = { ...me, name: d.name || me.name, phone: d.phone || me.phone, role: d.role, tgChatId: d.tgChatId };
+      cacheSet("uc-prof-" + me.uid, { name: me.name, phone: me.phone, role: me.role });
       if (d.tgChatId) tgPending = false;
       if (me.role !== "student" && !unsubU) unsubU = api.watchUsers(u => { users = u; render(); });
       render();
