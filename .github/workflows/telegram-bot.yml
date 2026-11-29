@@ -18,9 +18,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Cache
+        uses: actions/cache@v4
+        with:
+          path: bot/node_modules
+          key: bot-${{ hashFiles('bot/package.json') }}
       - name: Install
         working-directory: bot
-        run: npm install --no-audit --no-fund
+        run: test -d node_modules/firebase-admin || npm install --no-audit --no-fund
       - name: Run bot
         working-directory: bot
         env:

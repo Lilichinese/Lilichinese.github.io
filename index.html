@@ -118,6 +118,8 @@ const FIREBASE_CONFIG = {
 };
 /* Логин Telegram-бота без @. Пусто — блок Telegram скрыт. */
 const BOT_USERNAME = "lilichinese_support_bot";
+/* Адрес Cloudflare-воркера, который сразу запускает бота. Пусто — бот работает только по расписанию. */
+const PING_URL = "";
 
 const DEFAULT_CFG = { times: ["14:00-14:30", "14:30-15:00", "15:30-16:00"], days: 3 };
 
@@ -234,6 +236,16 @@ function errText(e) {
 
 const cacheGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const cacheSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let lastPing = 0;
+function ping() {
+  if (!PING_URL) return;
+  lastPing = Date.now();
+  try { fetch(PING_URL, { method: "POST", mode: "cors", keepalive: true }).catch(() => {}); } catch (e) {}
+}
+/* Вернулись из Telegram после «Start» — сразу запускаем бота, чтобы он привязал чат */
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && tgPending && Date.now() - lastPing > 10000) ping();
+});
 /* ====== ДЕМО-БАЗА (в памяти + на устройстве) ====== */
 function demoBackend() {
   const KEY = "uc-support-demo-v1";
@@ -533,7 +545,7 @@ function moveBox(id) {
   openModal(`<h2>${T("moveTitle")}</h2><p class="muted">${esc(u ? u.name : T("student"))}: ${T("now")} ${esc(fmtDate(s.date) + ", " + dash(s.time))}</p>
     <label for="mSel">${T("newTime")}</label><select class="sel in" id="mSel">${opts.map(([nid, date, time]) => `<option value="${nid}|${date}|${esc(time)}">${esc(fmtDate(date) + ", " + dash(time))}</option>`).join("")}</select>
     <div class="acts"><button class="btn ghost" data-m="cancel">${T("back")}</button><button class="btn" id="mOk">${T("move")}</button></div>`,
-    async () => { const [nid, date, time] = $("#mSel").value.split("|"); await api.move(id, nid, date, time); toast(T("moved")); });
+    async () => { const [nid, date, time] = $("#mSel").value.split("|"); await api.move(id, nid, date, time); toast(T("moved")); ping(); });
 }
 $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
@@ -578,19 +590,19 @@ app.addEventListener("click", async e => {
     case "logout": api.logout(); break;
     case "atab": adminTab = d.v; draft = null; render(); break;
     case "book":
-      confirmBox(T("qBook"), `${fmtDate(d.date)}, ${dash(d.time)}`, T("book"), async () => { await api.book(d.id, d.date, d.time); toast(T("booked")); }); break;
+      confirmBox(T("qBook"), `${fmtDate(d.date)}, ${dash(d.time)}`, T("book"), async () => { await api.book(d.id, d.date, d.time); toast(T("booked")); ping(); }); break;
     case "cancel":
-      confirmBox(T("qCancel"), `${fmtDate(d.date)}, ${dash(d.time)} — ${T("freed")}`, T("cancel"), async () => { await api.cancel(d.id); toast(T("canceled")); }); break;
+      confirmBox(T("qCancel"), `${fmtDate(d.date)}, ${dash(d.time)} — ${T("freed")}`, T("cancel"), async () => { await api.cancel(d.id); toast(T("canceled")); ping(); }); break;
     case "del": {
       const s = slots[d.id]; if (!s) break; const u = users[s.uid];
-      confirmBox(T("qDel"), `${u ? u.name : T("student")} — ${fmtDate(s.date)}, ${dash(s.time)}`, T("del"), async () => { await api.cancel(d.id); toast(T("deleted")); }); break;
+      confirmBox(T("qDel"), `${u ? u.name : T("student")} — ${fmtDate(s.date)}, ${dash(s.time)}`, T("del"), async () => { await api.cancel(d.id); toast(T("deleted")); ping(); }); break;
     }
     case "move": moveBox(d.id); break;
     case "tgon": {
       const a = new Uint8Array(12); crypto.getRandomValues(a);
       const code = Array.from(a, x => x.toString(16).padStart(2, "0")).join("");
       b.disabled = true;
-      try { await api.linkTg(me.uid, code, lang); tgPending = true; render(); location.href = `https://t.me/${BOT_USERNAME}?start=${code}`; }
+      try { await api.linkTg(me.uid, code, lang); tgPending = true; render(); ping(); location.href = `https://t.me/${BOT_USERNAME}?start=${code}`; }
       catch (er) { toast(errText(er)); b.disabled = false; }
       break;
     }
