@@ -10,7 +10,14 @@ if (!FIREBASE_SA || !TELEGRAM_TOKEN) {
   process.exit(0);
 }
 
-initializeApp({ credential: cert(JSON.parse(FIREBASE_SA)) });
+// Ключ мог скопироваться без фигурных скобок или с лишними символами — чиним
+function parseKey(raw) {
+  let t = String(raw).replace(/^\uFEFF/, "").trim();
+  const tries = [t, "{" + t.replace(/^[{,\s]+|[},\s]+$/g, "") + "}"];
+  for (const x of tries) { try { const j = JSON.parse(x); if (j && j.private_key) return j; } catch (e) {} }
+  throw new Error("FIREBASE_SA: не удалось прочитать ключ. Скопируйте весь текст .json файла, от { до }.");
+}
+initializeApp({ credential: cert(parseKey(FIREBASE_SA)) });
 const db = getFirestore();
 const SITE = "https://lilichinese.github.io";
 const TZ_MS = 5 * 3600 * 1000; // Ташкент, UTC+5
