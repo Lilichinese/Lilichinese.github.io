@@ -93,6 +93,7 @@ label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
 .lang button{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 9px;border:0;border-radius:8px;background:transparent;font-weight:700;font-size:13px;color:var(--mute);cursor:pointer}
 .lang button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .lang svg{width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none}
+.logo{display:block;width:min(260px,70%);height:auto;margin:10px auto 0;border-radius:18px;background:#fff}
 .authtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .tgp{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px 0 11px;border-radius:99px;border:0;background:linear-gradient(135deg,#2aabee,#1c8fd2);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(34,150,215,.25);white-space:nowrap}
@@ -444,7 +445,8 @@ function loginView() {
   const t = v => `<button type="button" data-act="tab" data-v="${v}" class="${tab === v ? "on" : ""}">${T(v)}</button>`;
   const title = reg ? T("regTitle") : tab === "student" ? T("loginStudent") : tab === "teacher" ? T("loginTeacher") : T("loginAdmin");
   return `<div class="auth">
-    <div class="authtop">${brand()}${langSwitch()}</div>
+    <div class="authtop"><span></span>${langSwitch()}</div>
+    <img class="logo" src="logo.png" alt="lilichinese.uz" width="280">
     <div class="tabs">${t("student")}${t("teacher")}${t("admin")}</div>
     <form class="card" id="${reg ? "regForm" : "loginForm"}" autocomplete="on">
       <h2>${title}</h2>
