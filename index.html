@@ -95,19 +95,13 @@ label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
 .lang svg{width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none}
 .authtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
-.tgc{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:12px 16px 12px 12px;border-radius:16px;border:0;background:linear-gradient(135deg,#2aabee,#1c8fd2);color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 20px rgba(34,150,215,.25);font:inherit}
-.tgc:hover{filter:brightness(1.06)}
-.tgi{position:relative;flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center}
-.tgi svg{width:22px;height:22px;margin-left:-2px}
-.tgt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.tgt b{font-size:16px}.tgt small{opacity:.92;font-size:13px}
-.tga{font-size:30px;line-height:1;opacity:.9}
-.tgc.on{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;cursor:default}
-.tgc.on .tgi{background:#2aabee;color:#fff}.tgc.on small{color:var(--mute);opacity:1}
-.ok{position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:#2fb344;color:#fff;font-size:11px;font-style:normal;display:grid;place-items:center;border:2px solid var(--card)}
-.tgx{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 4px}
-:root{--ch:#0d7a63;--ch-bg:#e2f3ee;--be:#2c5cb0;--be-bg:#e5edfb}
-:root[data-theme=dark]{--ch:#62d2b4;--ch-bg:#123029;--be:#93b5f5;--be-bg:#18243d}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ch:#62d2b4;--ch-bg:#123029;--be:#93b5f5;--be-bg:#18243d}}
+.tgp{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px 0 11px;border-radius:99px;border:0;background:linear-gradient(135deg,#2aabee,#1c8fd2);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(34,150,215,.25);white-space:nowrap}
+.tgp:hover{filter:brightness(1.06)}.tgp .ts{display:none}.tgp svg{width:17px;height:17px;flex:none}
+.tgp.on{background:var(--card);color:#1c8fd2;border:1px solid var(--line);box-shadow:none;padding-right:16px}
+.ok{position:absolute;right:-4px;top:-4px;width:17px;height:17px;border-radius:50%;background:#2fb344;color:#fff;font-size:10px;font-style:normal;display:grid;place-items:center;border:2px solid var(--bg)}
+:root{--ch:#c62828;--ch-bg:#fde7e7;--be:#2c5cb0;--be-bg:#e5edfb}
+:root[data-theme=dark]{--ch:#ff8a80;--ch-bg:#3a1517;--be:#93b5f5;--be-bg:#18243d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ch:#ff8a80;--ch-bg:#3a1517;--be:#93b5f5;--be-bg:#18243d}}
 .dt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
 .br{display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 8px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
 .br svg{width:14px;height:14px}
@@ -116,7 +110,7 @@ label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
 .offday{margin:4px 0 0;font-size:14px}
 .wdb{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px 18px}.wdrow span{flex:none}
 .wdrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;font-weight:600;text-transform:capitalize}.wdrow .sel{max-width:140px;text-transform:none}
-@media (max-width:600px){.tabs button{font-size:13px;padding:0 4px}.who{width:100%}.who .btn{margin-left:auto}.who .uname{display:none}.slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.slot{min-height:64px;padding:10px;border-radius:10px}.slot b{font-size:17px;line-height:1.15}.slot em{display:block;font-size:12px;font-weight:600;opacity:.75}.slot span{font-size:12px;line-height:1.25}.row{grid-template-columns:1fr auto}.row .acts{grid-column:1/-1}.ulist .row{grid-template-columns:1fr}}
+@media (max-width:600px){.tabs button{font-size:13px;padding:0 4px}.who{width:100%}.who .btn{margin-left:auto}.who .uname{display:none}.tgp .tl{display:none}.tgp .ts{display:inline}.slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.slot{min-height:64px;padding:10px;border-radius:10px}.slot b{font-size:17px;line-height:1.15}.slot em{display:block;font-size:12px;font-weight:600;opacity:.75}.slot span{font-size:12px;line-height:1.25}.row{grid-template-columns:1fr auto}.row .acts{grid-column:1/-1}.ulist .row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -278,7 +272,7 @@ function ping() {
 }
 /* Вернулись из Telegram после «Start» — сразу запускаем бота, чтобы он привязал чат */
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && tgPending && Date.now() - lastPing > 10000) ping();
+  if (document.visibilityState === "visible" && tgPending) { toast(T("tgWait")); if (Date.now() - lastPing > 10000) ping(); }
 });
 /* ====== ДЕМО-БАЗА (в памяти + на устройстве) ====== */
 function demoBackend() {
@@ -439,11 +433,10 @@ function onAuth(p) {
 }
 
 /* ====== ЭКРАНЫ ====== */
-function tgCard() {
+function tgPill() {
   if (!BOT_USERNAME) return "";
-  if (me.tgChatId) return `<div class="tgc on"><span class="tgi">${PLANE}<i class="ok">✓</i></span><span class="tgt"><b>${T("tgOn")}</b><small>${T("tgOnSub")}</small></span><button type="button" class="tgx" data-act="tgoff">${T("tgDisconnect")}</button></div>`;
-  const sub = tgPending ? T("tgWait") : me.role === "student" ? T("tgOffStudent") : T("tgOffStaff");
-  return `<button type="button" class="tgc" data-act="tgon"><span class="tgi">${PLANE}</span><span class="tgt"><b>${T("tgConnect")}</b><small>${sub}</small></span><span class="tga" aria-hidden="true">›</span></button>`;
+  if (me.tgChatId) return `<button type="button" class="tgp on" data-act="tgoff" title="${T("tgOnSub")}">${PLANE}<span>Telegram</span><i class="ok">✓</i></button>`;
+  return `<button type="button" class="tgp" data-act="tgon" title="${tgPending ? T("tgWait") : ""}">${PLANE}<span class="tl">${T("tgConnect")}</span><span class="ts">Telegram</span></button>`;
 }
 const brand = () => `<div class="brand"><img src="avatar.png" alt="" width="42" height="42"><div>Lilichinese<span>${T("brandSub")}</span></div></div>`;
 function loginView() {
@@ -470,14 +463,14 @@ function loginView() {
 }
 function header() {
   return `<header class="top">${brand()}
-    <div class="who">${langSwitch()}<span><span class="uname">${esc(me.name)} </span><span class="badge">${roleName(me.role)}</span></span><button class="btn ghost sm" data-act="logout">${T("logout")}</button></div></header>`;
+    <div class="who">${langSwitch()}<span><span class="uname">${esc(me.name)} </span><span class="badge">${roleName(me.role)}</span></span>${tgPill()}<button class="btn ghost sm" data-act="logout">${T("logout")}</button></div></header>`;
 }
 function studentView() {
   const ds = dayList();
   const mine = Object.entries(slots).filter(([, s]) => s.uid === me.uid && !isPast(s.date, s.time)).sort((a, b) => a[0] < b[0] ? -1 : 1);
   return `<h1>${T("stTitle")}</h1>
     <p class="muted">${T("stLead")}</p>
-    <div class="summary">${mine.length ? T("myBookings") + " <b>" + mine.map(([, s]) => esc(fmtDate(s.date) + ", " + dash(s.time) + " · " + brName(branchOf(s.date)))).join("; ") + "</b>" : T("noBookings")}</div>${tgCard()}
+    <div class="summary">${mine.length ? T("myBookings") + " <b>" + mine.map(([, s]) => esc(fmtDate(s.date) + ", " + dash(s.time) + " · " + brName(branchOf(s.date)))).join("; ") + "</b>" : T("noBookings")}</div>
     ${ds.map((d, i) => { const date = ymd(d), br = branchOf(date); return `<section class="day ${br}"><div class="dayh"><div class="dt"><h2>${dayTitle(d, i)}</h2>${brBadge(br)}</div></div>${br === "off" ? `<p class="muted offday">${T("dayOffText")}</p>` : `<div class="slots">${
       cfg.times.map(time => {
         const id = slotId(date, time), s = slots[id], past = isPast(date, time), [ta, tb] = time.split("-"), tm = `${esc(ta)}<em>–${esc(tb)}</em>`;
@@ -502,7 +495,7 @@ function scheduleView() {
       }).join("")}</div></section>`;
   }).join("");
 }
-const teacherView = () => `<h1>${T("tTitle")}</h1><p class="muted">${T("tLead")}</p>${tgCard()}${scheduleView()}`;
+const teacherView = () => `<h1>${T("tTitle")}</h1><p class="muted">${T("tLead")}</p>${scheduleView()}`;
 function usersView() {
   const order = ["admin", "teacher", "student"];
   const list = Object.values(users).filter(Boolean).sort((a, b) => a.role === b.role ? (a.name || "").localeCompare(b.name || "", "ru") : order.indexOf(a.role) - order.indexOf(b.role));
@@ -527,7 +520,7 @@ function settingsView() {
 }
 function adminView() {
   const t = v => `<button type="button" data-act="atab" data-v="${v}" class="${adminTab === v ? "on" : ""}">${T(v)}</button>`;
-  return `<h1>${T("aTitle")}</h1>${tgCard()}
+  return `<h1>${T("aTitle")}</h1>
     <div class="tabs">${t("schedule")}${t("users")}${t("settings")}</div>
     ${adminTab === "schedule" ? scheduleView() : adminTab === "users" ? usersView() : settingsView()}`;
 }
@@ -633,11 +626,11 @@ app.addEventListener("click", async e => {
       const a = new Uint8Array(12); crypto.getRandomValues(a);
       const code = Array.from(a, x => x.toString(16).padStart(2, "0")).join("");
       b.disabled = true;
-      try { await api.linkTg(me.uid, code, lang); tgPending = true; render(); ping(); location.href = `https://t.me/${BOT_USERNAME}?start=${code}`; }
+      try { await api.linkTg(me.uid, code, lang); tgPending = true; render(); ping(); toast(T("tgWait")); location.href = `https://t.me/${BOT_USERNAME}?start=${code}`; }
       catch (er) { toast(errText(er)); b.disabled = false; }
       break;
     }
-    case "tgoff": try { await api.unlinkTg(me.uid); } catch (er) { toast(errText(er)); } break;
+    case "tgoff": confirmBox(T("tgOn"), T("tgOnSub"), T("tgDisconnect"), async () => { await api.unlinkTg(me.uid); }); break;
     case "addtime": { const last = draft.times[draft.times.length - 1]; draft.times.push(last ? [last[1], last[1]] : ["14:00", "14:30"]); render(); break; }
     case "rmtime": draft.times.splice(+d.i, 1); render(); break;
     case "savecfg": {
