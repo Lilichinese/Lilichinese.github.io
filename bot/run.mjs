@@ -150,4 +150,5 @@ for (const [id, s] of Object.entries(cur)) {
 }
 
 await stateRef.set({ offset, known: next, updatedAt: new Date().toISOString() });
+console.log("Слоты:", Object.keys(cur).join(", ") || "—", "| в прошлый раз:", Object.keys(known).join(", ") || "—");
 console.log(`Готово: записей ${Object.keys(cur).length}, новых ${added.length}, отмен ${removed.length}, переносов ${moves.length}${firstRun ? " (первый запуск, без рассылки)" : ""}`);
