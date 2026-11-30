@@ -41,7 +41,7 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700}
-.brand img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 2px var(--acc);flex:none}
+.brand img{width:44px;height:44px;object-fit:contain;flex:none}
 .brand{font-size:18px;letter-spacing:.01em}
 .brand span{display:block;font-weight:500;color:var(--mute);font-size:13px;line-height:1.2}
 .who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
@@ -93,7 +93,9 @@ label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
 .lang button{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 9px;border:0;border-radius:8px;background:transparent;font-weight:700;font-size:13px;color:var(--mute);cursor:pointer}
 .lang button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .lang svg{width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none}
-.logo{display:block;width:min(260px,70%);height:auto;margin:10px auto 0;border-radius:18px;background:#fff}
+.logo{display:block;width:min(260px,70%);height:auto;margin:10px auto 0}.logo.dk{display:none}
+:root[data-theme=dark] .logo.lt{display:none}:root[data-theme=dark] .logo.dk{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo.lt{display:none}:root:not([data-theme=light]) .logo.dk{display:block}}
 .authtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .tgp{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px 0 11px;border-radius:99px;border:0;background:linear-gradient(135deg,#2aabee,#1c8fd2);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(34,150,215,.25);white-space:nowrap}
@@ -446,7 +448,7 @@ function loginView() {
   const title = reg ? T("regTitle") : tab === "student" ? T("loginStudent") : tab === "teacher" ? T("loginTeacher") : T("loginAdmin");
   return `<div class="auth">
     <div class="authtop"><span></span>${langSwitch()}</div>
-    <img class="logo" src="logo.png" alt="lilichinese.uz" width="280">
+    <img class="logo lt" src="logo.png" alt="lilichinese.uz" width="280"><img class="logo dk" src="logo-dark.png" alt="lilichinese.uz" width="280">
     <div class="tabs">${t("student")}${t("teacher")}${t("admin")}</div>
     <form class="card" id="${reg ? "regForm" : "loginForm"}" autocomplete="on">
       <h2>${title}</h2>
