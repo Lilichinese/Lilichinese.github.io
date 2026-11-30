@@ -122,24 +122,24 @@ if (!firstRun && (added.length || removed.length)) {
   const refs = uids.map(u => db.doc(`users/${u}`));
   const people = {};
   if (refs.length) (await db.getAll(...refs)).forEach(d => { if (d.exists) people[d.id] = d.data(); });
-  const who = uid => { const p = people[uid]; return p ? `${esc(p.name)}, ${phone(p.phone)}` : "—"; };
+  const who = (uid, x) => { const p = people[uid]; return p ? `${esc(p.name)}, ${phone(p.phone)}${x.br[p.branch] ? ` · 🎓 ${x.br[p.branch]}` : ""}` : "—"; };
   const toStaff = async (fn, exceptUid) => { for (const s of staff) if (s.id !== exceptUid) await send(s.tgChatId, fn(tx(s))); };
   const toStudent = async (uid, fn) => { const p = people[uid]; if (p && p.tgChatId) await send(p.tgChatId, fn(tx(p))); };
 
   for (const id of added.filter(id => !movedA.has(id))) {
     const s = cur[id], d = fd(s.date), t = ft(s.time);
     await toStudent(s.uid, x => x.booked(d, t + brS(x, s.date)));
-    await toStaff(x => x.tNew(who(s.uid), d, t + brS(x, s.date)), s.uid);
+    await toStaff(x => x.tNew(who(s.uid, x), d, t + brS(x, s.date)), s.uid);
   }
   for (const id of removed.filter(id => !movedR.has(id))) {
     const s = known[id], d = fd(s.date), t = ft(s.time);
     await toStudent(s.uid, x => x.canceled(d, t + brS(x, s.date)));
-    await toStaff(x => x.tCancel(who(s.uid), d, t + brS(x, s.date)), s.uid);
+    await toStaff(x => x.tCancel(who(s.uid, x), d, t + brS(x, s.date)), s.uid);
   }
   for (const mv of moves) {
     const a = x => `${fd(mv.from.date)}, ${ft(mv.from.time)}${brS(x, mv.from.date)}`, b = x => `${fd(mv.to.date)}, ${ft(mv.to.time)}${brS(x, mv.to.date)}`;
     await toStudent(mv.uid, x => x.moved(a(x), b(x)));
-    await toStaff(x => x.tMove(who(mv.uid), a(x), b(x)), mv.uid);
+    await toStaff(x => x.tMove(who(mv.uid, x), a(x), b(x)), mv.uid);
   }
 }
 

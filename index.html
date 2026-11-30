@@ -76,7 +76,7 @@ label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
 .row .acts{display:flex;gap:6px;flex-wrap:wrap}
 .row.empty .p{color:var(--mute);font-weight:500}
 .summary{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px}
-.ulist .row{grid-template-columns:minmax(0,1fr) 170px}
+.ulist .row{grid-template-columns:minmax(0,1fr) 150px 170px}
 .sel{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:0 8px;width:100%}
 .trow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .trow .in{width:auto;flex:1;max-width:150px}
@@ -111,6 +111,15 @@ label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
 .br.ch{background:var(--ch-bg);color:var(--ch)}.br.be{background:var(--be-bg);color:var(--be)}.br.off{background:var(--taken);color:var(--mute);padding-left:10px}
 .day.ch,.day.be,.day.off{border-left:4px solid var(--ch);padding-left:14px}.day.be{border-left-color:var(--be)}.day.off{border-left-color:var(--line)}
 .offday{margin:4px 0 0;font-size:14px}
+.br.sm{padding:1px 8px;font-size:12px;vertical-align:1px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.segb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;margin:0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font:inherit;font-weight:700;cursor:pointer}
+.segb svg{width:16px;height:16px}.segb input{position:absolute;opacity:0;pointer-events:none}
+.segb.ch{color:var(--ch)}.segb.be{color:var(--be)}
+.segb.ch:has(input:checked),button.segb.ch:hover{background:var(--ch-bg);border-color:var(--ch)}
+.segb.be:has(input:checked),button.segb.be:hover{background:var(--be-bg);border-color:var(--be)}
+.segb:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.pickbr{margin-top:14px}.pickbr p{margin:4px 0 12px;font-size:14px}
 .wdb{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px 18px}.wdrow span{flex:none}
 .wdrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;font-weight:600;text-transform:capitalize}.wdrow .sel{max-width:140px;text-transform:none}
 @media (max-width:600px){.tabs button{font-size:13px;padding:0 4px}.who{width:100%}.who .btn{margin-left:auto}.who .uname{display:none}.tgp .tl{display:none}.tgp .ts{display:inline}.slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.slot{min-height:64px;padding:10px;border-radius:10px}.slot b{font-size:17px;line-height:1.15}.slot em{display:block;font-size:12px;font-weight:600;opacity:.75}.slot span{font-size:12px;line-height:1.25}.row{grid-template-columns:1fr auto}.row .acts{grid-column:1/-1}.ulist .row{grid-template-columns:1fr}}
@@ -173,7 +182,8 @@ const I18N = {
     moved: "Запись перенесена", booked: "Вы записаны", canceled: "Запись отменена", deleted: "Запись удалена", roleChanged: "Роль изменена",
     eCred: "Неверный номер или пароль", eExists: "Этот номер уже зарегистрирован — войдите", eWeak: "Пароль — минимум 6 символов",
     eNet: "Нет соединения с интернетом", eTaken: "Это время уже заняли — выберите другое", ePerm: "Нет доступа к этому действию", eErr: "Ошибка: ",
-    ePhone: "Введите номер телефона полностью", eName: "Введите имя",
+    ePhone: "Введите номер телефона полностью", eName: "Введите имя", eBranch: "Выберите филиал",
+    myBranch: "Филиал, где вы учитесь", chooseBranch: "В каком филиале вы учитесь?", chooseBranchNote: "Нужно выбрать один раз — так учитель будет видеть ваш филиал.", yourBranch: "Ваш филиал:", branchLbl: "Филиал ученика", noBranch: "не указан",
     eNotAdmin: "У этого аккаунта нет прав администратора", eNotTeacher: "Этот аккаунт не учительский. Войдите во вкладке «Ученик»",
     loading: "Загрузка…", eConn: "Не удалось подключиться к базе. Проверьте интернет и настройки Firebase.",
     demo: "Демо-режим: данные хранятся только на этом устройстве. Быстрый вход:", demoReset: "Сбросить демо",
@@ -211,7 +221,8 @@ const I18N = {
     moved: "Yozuv ko‘chirildi", booked: "Siz yozildingiz", canceled: "Yozuv bekor qilindi", deleted: "Yozuv o‘chirildi", roleChanged: "Rol o‘zgartirildi",
     eCred: "Raqam yoki parol noto‘g‘ri", eExists: "Bu raqam allaqachon ro‘yxatdan o‘tgan — kiring", eWeak: "Parol kamida 6 ta belgidan iborat bo‘lishi kerak",
     eNet: "Internet aloqasi yo‘q", eTaken: "Bu vaqt band qilindi — boshqasini tanlang", ePerm: "Bu amalga ruxsat yo‘q", eErr: "Xato: ",
-    ePhone: "Telefon raqamini to‘liq kiriting", eName: "Ismingizni kiriting",
+    ePhone: "Telefon raqamini to‘liq kiriting", eName: "Ismingizni kiriting", eBranch: "Filialni tanlang",
+    myBranch: "Qaysi filialda o‘qiysiz", chooseBranch: "Qaysi filialda o‘qiysiz?", chooseBranchNote: "Bir marta tanlash kifoya — o‘qituvchi filialingizni ko‘radi.", yourBranch: "Filialingiz:", branchLbl: "O‘quvchi filiali", noBranch: "ko‘rsatilmagan",
     eNotAdmin: "Bu akkauntda administrator huquqi yo‘q", eNotTeacher: "Bu o‘qituvchi akkaunti emas. «O‘quvchi» bo‘limidan kiring",
     loading: "Yuklanmoqda…", eConn: "Bazaga ulanib bo‘lmadi. Internet va Firebase sozlamalarini tekshiring.",
     demo: "Demo rejim: ma’lumotlar faqat shu qurilmada saqlanadi. Tez kirish:", demoReset: "Demoni tiklash",
@@ -245,6 +256,7 @@ const days = n => { const out = [], t = new Date(); t.setHours(0,0,0,0); for (le
 const dayTitle = (d, i) => `${pad(d.getDate())}.${pad(d.getMonth()+1)} · ${T("wd")[d.getDay()]}${i === 0 ? " · " + T("today") : i === 1 ? " · " + T("tomorrow") : ""}`;
 const branchOf = date => { const b = (cfg.branches || DEFAULT_CFG.branches)[String(new Date(date + "T00:00:00").getDay())]; return b === "ch" || b === "be" ? b : "off"; };
 const brName = b => b === "ch" ? T("brCh") : b === "be" ? T("brBe") : T("dayOff");
+const brTag = b => b === "ch" || b === "be" ? `<span class="br ${b} sm">${brName(b)}</span>` : `<span class="muted">${T("noBranch")}</span>`;
 const brBadge = b => `<span class="br ${b}">${b !== "off" ? PIN : ""}${brName(b)}</span>`;
 const PIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`;
 const PLANE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>`;
@@ -262,6 +274,7 @@ function errText(e) {
   if (/taken/.test(c)) return T("eTaken");
   if (/permission/.test(c)) return T("ePerm");
   if (c === "no-name") return T("eName");
+  if (c === "no-branch") return T("eBranch");
   return T("eErr") + c;
 }
 
@@ -287,27 +300,27 @@ function demoBackend() {
     st = { me: null, config: DEFAULT_CFG, slots: {}, users: {
       a1: { name: "Администратор", phone: "998900000001", role: "admin", pass: "admin1" },
       t1: { name: "Дилноза (Support Teacher)", phone: "998900000002", role: "teacher", pass: "teacher1" },
-      s1: { name: "Азиз Каримов", phone: "998901112233", role: "student", pass: "123456" },
-      s2: { name: "Малика Юсупова", phone: "998935554411", role: "student", pass: "123456" },
+      s1: { name: "Азиз Каримов", phone: "998901112233", role: "student", pass: "123456", branch: "ch" },
+      s2: { name: "Малика Юсупова", phone: "998935554411", role: "student", pass: "123456", branch: "be" },
       s3: { name: "Тимур Ахмедов", phone: "998977001020", role: "student", pass: "123456" } } };
     [[d[1], "14:30-15:00", "s2"], [d[2], "14:00-14:30", "s3"], [d[2], "15:30-16:00", "s1"]]
       .forEach(([date, time, uid]) => st.slots[slotId(date, time)] = { uid, date, time });
   }
   const L = { auth: () => {}, slots: [], users: [], config: [], me: [] };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
-  const prof = uid => uid && st.users[uid] ? { uid, name: st.users[uid].name, phone: st.users[uid].phone, role: st.users[uid].role } : null;
+  const prof = uid => uid && st.users[uid] ? { uid, name: st.users[uid].name, phone: st.users[uid].phone, role: st.users[uid].role, branch: st.users[uid].branch } : null;
   const pick = f => { const m = {}; for (const [k, v] of Object.entries(st.slots)) if (v.date >= f.from && v.date <= f.to) m[k] = { ...v }; return m; };
   const pubUsers = () => { const m = {}; for (const k in st.users) m[k] = prof(k); return m; };
-  const emit = () => { save(); L.slots.forEach(f => f.cb(pick(f))); L.users.forEach(cb => cb(pubUsers())); L.config.forEach(cb => cb({ ...st.config })); L.me.forEach(f => st.users[f.uid] && f.cb({ role: st.users[f.uid].role, tgChatId: st.users[f.uid].tg })); };
+  const emit = () => { save(); L.slots.forEach(f => f.cb(pick(f))); L.users.forEach(cb => cb(pubUsers())); L.config.forEach(cb => cb({ ...st.config })); L.me.forEach(f => st.users[f.uid] && f.cb({ role: st.users[f.uid].role, branch: st.users[f.uid].branch, tgChatId: st.users[f.uid].tg })); };
   const wait = () => new Promise(r => setTimeout(r, 120));
   return {
     demo: true,
     init(cb) { L.auth = cb; cb(prof(st.me)); },
-    async register(name, phone, pass) {
+    async register(name, phone, pass, branch) {
       await wait();
       if (Object.values(st.users).some(u => u.phone === phone)) throw { code: "email-already-in-use" };
       if (pass.length < 6) throw { code: "weak-password" };
-      const uid = "u" + Date.now(); st.users[uid] = { name, phone, role: "student", pass }; st.me = uid; emit(); L.auth(prof(uid));
+      const uid = "u" + Date.now(); st.users[uid] = { name, phone, role: "student", pass, branch }; st.me = uid; emit(); L.auth(prof(uid));
     },
     async login(phone, pass) {
       await wait();
@@ -322,9 +335,10 @@ function demoBackend() {
     async book(id, date, time) { await wait(); if (st.slots[id]) throw { code: "taken" }; st.slots[id] = { uid: st.me, date, time }; emit(); },
     async cancel(id) { await wait(); delete st.slots[id]; emit(); },
     async move(oldId, newId, date, time) { await wait(); if (st.slots[newId]) throw { code: "taken" }; st.slots[newId] = { ...st.slots[oldId], date, time }; delete st.slots[oldId]; emit(); },
-    watchMe(uid, cb) { const f = { uid, cb }; L.me.push(f); if (st.users[uid]) cb({ role: st.users[uid].role, tgChatId: st.users[uid].tg }); return () => { L.me = L.me.filter(x => x !== f); }; },
+    watchMe(uid, cb) { const f = { uid, cb }; L.me.push(f); if (st.users[uid]) cb({ role: st.users[uid].role, branch: st.users[uid].branch, tgChatId: st.users[uid].tg }); return () => { L.me = L.me.filter(x => x !== f); }; },
     async linkTg(uid) { await wait(); st.users[uid].tg = 1; emit(); },
     async unlinkTg(uid) { await wait(); delete st.users[uid].tg; emit(); },
+    async setBranch(uid, branch) { await wait(); st.users[uid].branch = branch; emit(); },
     async setRole(uid, role) { await wait(); st.users[uid].role = role; emit(); },
     async saveConfig(c) { await wait(); st.config = c; emit(); },
     quick(role) { const uid = { admin: "a1", teacher: "t1", student: "s1" }[role]; if (!st.users[uid]) return; st.me = uid; save(); L.auth(prof(uid)); },
@@ -352,11 +366,11 @@ async function firebaseBackend(cfg) {
   return {
     demo: false,
     init(cb) { authCb = cb; A.onAuthStateChanged(auth, u => { if (!registering) load(u).catch(onErr); }); },
-    async register(name, phone, pass) {
+    async register(name, phone, pass, branch) {
       registering = true;
       try {
         const c = await A.createUserWithEmailAndPassword(auth, email(phone), pass);
-        await F.setDoc(F.doc(db, "users", c.user.uid), { name, phone, role: "student", createdAt: F.serverTimestamp() });
+        await F.setDoc(F.doc(db, "users", c.user.uid), { name, phone, branch, role: "student", createdAt: F.serverTimestamp() });
         await load(c.user);
       } finally { registering = false; }
     },
@@ -386,6 +400,7 @@ async function firebaseBackend(cfg) {
     watchMe(uid, cb) { return F.onSnapshot(F.doc(db, "users", uid), s => cb(s.exists() ? s.data() : {}), onErr); },
     async linkTg(uid, code, lng) { await F.updateDoc(F.doc(db, "users", uid), { tgCode: code, lang: lng }); },
     async unlinkTg(uid) { await F.updateDoc(F.doc(db, "users", uid), { tgChatId: F.deleteField(), tgCode: F.deleteField() }); },
+    async setBranch(uid, branch) { await F.updateDoc(F.doc(db, "users", uid), { branch }); },
     async setRole(uid, role) { await F.updateDoc(F.doc(db, "users", uid), { role }); },
     async saveConfig(c) { await F.setDoc(F.doc(db, "config", "settings"), c); }
   };
@@ -424,8 +439,8 @@ function onAuth(p) {
     });
     unsubM = api.watchMe(me.uid, d => {
       if (!d.role) { cacheSet("uc-prof-" + me.uid, null); return; }
-      me = { ...me, name: d.name || me.name, phone: d.phone || me.phone, role: d.role, tgChatId: d.tgChatId };
-      cacheSet("uc-prof-" + me.uid, { name: me.name, phone: me.phone, role: me.role });
+      me = { ...me, name: d.name || me.name, phone: d.phone || me.phone, role: d.role, branch: d.branch, tgChatId: d.tgChatId };
+      cacheSet("uc-prof-" + me.uid, { name: me.name, phone: me.phone, role: me.role, branch: me.branch });
       if (d.tgChatId) tgPending = false;
       if (me.role !== "student" && !unsubU) unsubU = api.watchUsers(u => { users = u; render(); });
       render();
@@ -452,7 +467,8 @@ function loginView() {
     <div class="tabs">${t("student")}${t("teacher")}${t("admin")}</div>
     <form class="card" id="${reg ? "regForm" : "loginForm"}" autocomplete="on">
       <h2>${title}</h2>
-      ${reg ? `<label for="fName">${T("name")}</label><input class="in" id="fName" name="name" required autocomplete="name" placeholder="${esc(T("namePh"))}">` : ""}
+      ${reg ? `<label for="fName">${T("name")}</label><input class="in" id="fName" name="name" required autocomplete="name" placeholder="${esc(T("namePh"))}">
+      <label>${T("myBranch")}</label><div class="seg">${["ch", "be"].map(b => `<label class="segb ${b}"><input type="radio" name="branch" value="${b}">${PIN}${brName(b)}</label>`).join("")}</div>` : ""}
       <label for="fPhone">${T("phone")}</label>
       <input class="in" id="fPhone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="+998 90 123-45-67">
       <label for="fPass">${T("pass")}</label>
@@ -474,7 +490,8 @@ function studentView() {
   const mine = Object.entries(slots).filter(([, s]) => s.uid === me.uid && !isPast(s.date, s.time)).sort((a, b) => a[0] < b[0] ? -1 : 1);
   return `<h1>${T("stTitle")}</h1>
     <p class="muted">${T("stLead")}</p>
-    <div class="summary">${mine.length ? T("myBookings") + " <b>" + mine.map(([, s]) => esc(fmtDate(s.date) + ", " + dash(s.time) + " · " + brName(branchOf(s.date)))).join("; ") + "</b>" : T("noBookings")}</div>
+    ${me.branch ? "" : `<div class="card pickbr"><b>${T("chooseBranch")}</b><p class="muted">${T("chooseBranchNote")}</p><div class="seg">${["ch", "be"].map(b => `<button type="button" class="segb ${b}" data-act="setbr" data-v="${b}">${PIN}${brName(b)}</button>`).join("")}</div></div>`}
+    <div class="summary">${me.branch ? `${T("yourBranch")} ${brTag(me.branch)}<br>` : ""}${mine.length ? T("myBookings") + " <b>" + mine.map(([, s]) => esc(fmtDate(s.date) + ", " + dash(s.time) + " · " + brName(branchOf(s.date)))).join("; ") + "</b>" : T("noBookings")}</div>
     ${ds.map((d, i) => { const date = ymd(d), br = branchOf(date); return `<section class="day ${br}"><div class="dayh"><div class="dt"><h2>${dayTitle(d, i)}</h2>${brBadge(br)}</div></div>${br === "off" ? `<p class="muted offday">${T("dayOffText")}</p>` : `<div class="slots">${
       cfg.times.map(time => {
         const id = slotId(date, time), s = slots[id], past = isPast(date, time), [ta, tb] = time.split("-"), tm = `${esc(ta)}<em>–${esc(tb)}</em>`;
@@ -494,7 +511,7 @@ function scheduleView() {
         if (!s) return `<div class="row empty"><div class="t">${esc(dash(time))}</div><div class="p">${past ? T("pastShort") : T("freeShort")}</div><div></div></div>`;
         const u = users[s.uid];
         return `<div class="row"><div class="t">${esc(dash(time))}</div>
-          <div class="p">${esc(u ? u.name : T("student"))}<small>${u ? esc(fmtPhone(u.phone)) : T("noProfile")}</small></div>
+          <div class="p">${esc(u ? u.name : T("student"))}${u && u.branch ? " " + brTag(u.branch) : ""}<small>${u ? esc(fmtPhone(u.phone)) : T("noProfile")}</small></div>
           <div class="acts"><button class="btn ghost sm" data-act="move" data-id="${id}">${T("move")}</button><button class="btn ghost sm" data-act="del" data-id="${id}">${T("del")}</button></div></div>`;
       }).join("")}</div></section>`;
   }).join("");
@@ -506,6 +523,7 @@ function usersView() {
   if (!list.length) return `<p class="muted">${T("noUsers")}</p>`;
   return `<p class="muted">${T("usersNote")}</p>
     <div class="rows ulist">${list.map(u => `<div class="row"><div class="p">${esc(u.name)}<small>${esc(fmtPhone(u.phone))}</small></div>
+      ${u.role === "student" ? `<select class="sel" data-ubr="${esc(u.uid)}" aria-label="${T("branchLbl")}: ${esc(u.name)}">${u.branch ? "" : `<option value="" selected>${T("noBranch")}</option>`}${["ch", "be"].map(b => `<option value="${b}" ${u.branch === b ? "selected" : ""}>${brName(b)}</option>`).join("")}</select>` : "<span></span>"}
       <select class="sel" data-role="${esc(u.uid)}" aria-label="${T("roleOf")} ${esc(u.name)}" ${u.uid === me.uid ? "disabled" : ""}>
         ${order.slice().reverse().map(k => `<option value="${k}" ${u.role === k ? "selected" : ""}>${roleName(k)}</option>`).join("")}
       </select></div>`).join("")}</div>`;
@@ -589,7 +607,9 @@ app.addEventListener("submit", async e => {
     if (f.id === "regForm") {
       const name = f.name.value.trim();
       if (name.length < 2) throw { code: "no-name" };
-      await api.register(name, phone, pass);
+      const branch = (f.querySelector("input[name=branch]:checked") || {}).value;
+      if (!branch) throw { code: "no-branch" };
+      await api.register(name, phone, pass, branch);
     } else { loginTab = tab; await api.login(phone, pass); }
   } catch (err) {
     loginTab = null; const el = $("#err"); if (el) el.textContent = errText(err);
@@ -597,6 +617,8 @@ app.addEventListener("submit", async e => {
   }
 });
 app.addEventListener("change", async e => {
+  const ub = e.target.closest("[data-ubr]");
+  if (ub && ub.value) { try { await api.setBranch(ub.dataset.ubr, ub.value); toast(T("saved")); } catch (err) { toast(errText(err)); render(); } }
   const sel = e.target.closest("[data-role]");
   if (sel) { try { await api.setRole(sel.dataset.role, sel.value); toast(T("roleChanged")); } catch (err) { toast(errText(err)); render(); } }
   if (e.target.id === "fDays" && draft) draft.days = +e.target.value;
@@ -615,7 +637,7 @@ app.addEventListener("click", async e => {
   switch (d.act) {
     case "tab": tab = d.v; mode = "login"; loginErr = ""; render(); break;
     case "mode": mode = d.v; loginErr = ""; render(); break;
-    case "logout": api.logout(); break;
+    case "logout": mode = "login"; api.logout(); break;
     case "atab": adminTab = d.v; draft = null; render(); break;
     case "book":
       confirmBox(T("qBook"), `${fmtDate(d.date)}, ${dash(d.time)} · ${brName(branchOf(d.date))}`, T("book"), async () => { await api.book(d.id, d.date, d.time); toast(T("booked")); ping(); }); break;
@@ -626,6 +648,7 @@ app.addEventListener("click", async e => {
       confirmBox(T("qDel"), `${u ? u.name : T("student")} — ${fmtDate(s.date)}, ${dash(s.time)}`, T("del"), async () => { await api.cancel(d.id); toast(T("deleted")); ping(); }); break;
     }
     case "move": moveBox(d.id); break;
+    case "setbr": b.disabled = true; try { await api.setBranch(me.uid, d.v); } catch (er) { toast(errText(er)); b.disabled = false; } break;
     case "tgon": {
       const a = new Uint8Array(12); crypto.getRandomValues(a);
       const code = Array.from(a, x => x.toString(16).padStart(2, "0")).join("");

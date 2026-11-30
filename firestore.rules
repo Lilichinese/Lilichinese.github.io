@@ -11,10 +11,12 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == uid || isStaff());
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.role == 'student'
-        && request.resource.data.keys().hasOnly(['name', 'phone', 'role', 'createdAt']);
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'role', 'createdAt', 'branch'])
+        && (!('branch' in request.resource.data) || request.resource.data.branch in ['ch', 'be']);
       allow update: if isAdmin()
         || (signedIn() && request.auth.uid == uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tgCode', 'lang', 'tgChatId'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tgCode', 'lang', 'tgChatId', 'branch'])
+            && (!('branch' in request.resource.data) || request.resource.data.branch in ['ch', 'be'])
             && (!('tgChatId' in request.resource.data) || request.resource.data.tgChatId == resource.data.get('tgChatId', null)));
       allow delete: if isAdmin();
     }
