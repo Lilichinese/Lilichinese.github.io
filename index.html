@@ -40,6 +40,11 @@ button,input,select{font:inherit;color:inherit}
 .link{background:none;border:0;color:var(--acc);font-weight:600;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%}.top .who{width:100%;justify-content:flex-end}
+.contact{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;line-height:1.4;text-align:right}
+.contact svg{width:26px;height:26px;flex:none}
+.contact a{display:block;color:inherit;text-decoration:none;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.contact a:hover{color:var(--acc)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700}
 .brand img{width:44px;height:44px;object-fit:contain;flex:none}
 .brand{font-size:18px;letter-spacing:.01em}
@@ -122,7 +127,7 @@ label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
 .pickbr{margin-top:14px}.pickbr p{margin:4px 0 12px;font-size:14px}
 .wdb{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px 18px}.wdrow span{flex:none}
 .wdrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;font-weight:600;text-transform:capitalize}.wdrow .sel{max-width:140px;text-transform:none}
-@media (max-width:600px){.tabs button{font-size:13px;padding:0 4px}.who{width:100%}.who .btn{margin-left:auto}.who .uname{display:none}.tgp .tl{display:none}.tgp .ts{display:inline}.slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.slot{min-height:64px;padding:10px;border-radius:10px}.slot b{font-size:17px;line-height:1.15}.slot em{display:block;font-size:12px;font-weight:600;opacity:.75}.slot span{font-size:12px;line-height:1.25}.row{grid-template-columns:1fr auto}.row .acts{grid-column:1/-1}.ulist .row{grid-template-columns:1fr}.ulist .row>span:empty{display:none}}
+@media (max-width:600px){.hrow .brand span{display:none}.contact{font-size:12px;gap:6px}.contact svg{width:22px;height:22px}.tabs button{font-size:13px;padding:0 4px}.who{width:100%}.who .btn{margin-left:auto}.who .uname{display:none}.tgp .tl{display:none}.tgp .ts{display:inline}.slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.slot{min-height:64px;padding:10px;border-radius:10px}.slot b{font-size:17px;line-height:1.15}.slot em{display:block;font-size:12px;font-weight:600;opacity:.75}.slot span{font-size:12px;line-height:1.25}.row{grid-template-columns:1fr auto}.row .acts{grid-column:1/-1}.ulist .row{grid-template-columns:1fr}.ulist .row>span:empty{display:none}}
 </style>
 </head>
 <body>
@@ -469,13 +474,15 @@ function tgPill() {
   if (me.tgChatId) return `<button type="button" class="tgp on" data-act="tgoff" title="${T("tgOnSub")}">${PLANE}<span>Telegram</span><i class="ok">✓</i></button>`;
   return `<button type="button" class="tgp" data-act="tgon" title="${tgPending ? T("tgWait") : ""}">${PLANE}<span class="tl">${T("tgConnect")}</span><span class="ts">Telegram</span></button>`;
 }
+const HEADSET = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/><path d="M19 20a3 3 0 0 1-3 3h-3"/></svg>`;
+const contact = () => `<div class="contact">${HEADSET}<div><a href="tel:+998900024044">+998 90 002 40 44</a><a href="tel:+998910024044">+998 91 002 40 44</a></div></div>`;
 const brand = () => `<div class="brand"><img src="avatar.png" alt="" width="42" height="42"><div>Lilichinese<span>${T("brandSub")}</span></div></div>`;
 function loginView() {
   const reg = tab === "student" && mode === "register";
   const t = v => `<button type="button" data-act="tab" data-v="${v}" class="${tab === v ? "on" : ""}">${T(v)}</button>`;
   const title = reg ? T("regTitle") : tab === "student" ? T("loginStudent") : tab === "teacher" ? T("loginTeacher") : T("loginAdmin");
   return `<div class="auth">
-    <div class="authtop"><span></span>${langSwitch()}</div>
+    <div class="authtop">${contact()}${langSwitch()}</div>
     <img class="logo lt" src="logo.png" alt="lilichinese.uz" width="280"><img class="logo dk" src="logo-dark.png" alt="lilichinese.uz" width="280">
     <div class="tabs">${t("student")}${t("teacher")}${t("admin")}</div>
     <form class="card" id="${reg ? "regForm" : "loginForm"}" autocomplete="on">
@@ -495,7 +502,7 @@ function loginView() {
   </div>`;
 }
 function header() {
-  return `<header class="top">${brand()}
+  return `<header class="top"><div class="hrow">${brand()}${contact()}</div>
     <div class="who">${langSwitch()}<span><span class="uname">${esc(me.name)} </span><span class="badge">${roleName(me.role)}</span></span>${tgPill()}<button class="btn ghost sm" data-act="logout">${T("logout")}</button></div></header>`;
 }
 function studentView() {
