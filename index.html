@@ -306,9 +306,7 @@ async function firebaseBackend(cfg) {
   const base = "https://www.gstatic.com/firebasejs/10.12.2/";
   const [{ initializeApp }, A, F] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
   const app = initializeApp(cfg), auth = A.getAuth(app);
-  let db;
-  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
-  catch (e) { db = F.getFirestore(app); }
+  const db = F.getFirestore(app);
   const email = p => p + "@uc-booking.app";
   let authCb = () => {}, registering = false;
   const load = async u => {
@@ -340,22 +338,19 @@ async function firebaseBackend(cfg) {
     },
     watchUsers(cb) { return F.onSnapshot(F.collection(db, "users"), s => { const m = {}; s.forEach(d => m[d.id] = { uid: d.id, ...d.data() }); cb(m); }, onErr); },
     async book(id, date, time) {
-      await F.runTransaction(db, async t => {
-        const r = F.doc(db, "slots", id), s = await t.get(r);
-        if (s.exists()) throw { code: "taken" };
-        t.set(r, { uid: auth.currentUser.uid, date, time, createdAt: F.serverTimestamp() });
-      });
+      // Создать запись может только тот, кто пришёл первым: перезапись чужой записи запрещена правилами
+      try { await F.setDoc(F.doc(db, "slots", id), { uid: auth.currentUser.uid, date, time, createdAt: F.serverTimestamp() }); }
+      catch (e) { if (/permission/.test(e.code || "")) throw { code: "taken" }; throw e; }
     },
     async cancel(id) { await F.deleteDoc(F.doc(db, "slots", id)); },
     async move(oldId, newId, date, time) {
-      await F.runTransaction(db, async t => {
-        const o = F.doc(db, "slots", oldId), n = F.doc(db, "slots", newId);
-        const os = await t.get(o), ns = await t.get(n);
-        if (ns.exists()) throw { code: "taken" };
-        if (!os.exists()) return;
-        t.set(n, { uid: os.data().uid, date, time, createdAt: F.serverTimestamp() });
-        t.delete(o);
-      });
+      const o = await F.getDoc(F.doc(db, "slots", oldId)), n = await F.getDoc(F.doc(db, "slots", newId));
+      if (n.exists()) throw { code: "taken" };
+      if (!o.exists()) return;
+      const b = F.writeBatch(db);
+      b.set(F.doc(db, "slots", newId), { uid: o.data().uid, date, time, createdAt: F.serverTimestamp() });
+      b.delete(F.doc(db, "slots", oldId));
+      await b.commit();
     },
     watchMe(uid, cb) { return F.onSnapshot(F.doc(db, "users", uid), s => cb(s.exists() ? s.data() : {}), onErr); },
     async linkTg(uid, code, lng) { await F.updateDoc(F.doc(db, "users", uid), { tgCode: code, lang: lng }); },
