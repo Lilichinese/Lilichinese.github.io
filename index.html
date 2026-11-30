@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Запись к Support Teacher</title>
+<title>Lilichinese — Support Teacher</title>
+<link rel="icon" href="avatar.png">
+<link rel="apple-touch-icon" href="avatar.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
@@ -39,7 +41,8 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700}
-.brand i{width:34px;height:34px;border-radius:9px;background:var(--acc);display:grid;place-items:center;color:var(--onacc);font-style:normal;font-size:15px}
+.brand img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 2px var(--acc);flex:none}
+.brand{font-size:18px;letter-spacing:.01em}
 .brand span{display:block;font-weight:500;color:var(--mute);font-size:13px;line-height:1.2}
 .who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--acc);font-size:13px;font-weight:600}
@@ -56,7 +59,7 @@ label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
 .dayh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}
 .slot{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:72px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--acc);background:var(--card);text-align:left;cursor:pointer}
-.slot b{font-size:18px;white-space:nowrap}
+.slot b{font-size:18px;white-space:nowrap}.slot em{font-style:normal}
 .slot span{font-size:14px;color:var(--acc);font-weight:600}
 .slot.free:hover{background:var(--soft)}
 .slot.taken,.slot.past{border-color:var(--line);background:var(--taken);cursor:default}
@@ -92,8 +95,28 @@ label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
 .lang svg{width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none}
 .authtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
-.tg{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;padding:14px 16px}.tg p{margin:2px 0 0;font-size:14px}
-@media (max-width:600px){.tabs button{font-size:13px;padding:0 4px}.who .btn{margin-left:auto}.row{grid-template-columns:1fr auto}.row .acts{grid-column:1/-1}.ulist .row{grid-template-columns:1fr}}
+.tgc{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:12px 16px 12px 12px;border-radius:16px;border:0;background:linear-gradient(135deg,#2aabee,#1c8fd2);color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 20px rgba(34,150,215,.25);font:inherit}
+.tgc:hover{filter:brightness(1.06)}
+.tgi{position:relative;flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.tgi svg{width:22px;height:22px;margin-left:-2px}
+.tgt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.tgt b{font-size:16px}.tgt small{opacity:.92;font-size:13px}
+.tga{font-size:30px;line-height:1;opacity:.9}
+.tgc.on{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;cursor:default}
+.tgc.on .tgi{background:#2aabee;color:#fff}.tgc.on small{color:var(--mute);opacity:1}
+.ok{position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:#2fb344;color:#fff;font-size:11px;font-style:normal;display:grid;place-items:center;border:2px solid var(--card)}
+.tgx{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 4px}
+:root{--ch:#0d7a63;--ch-bg:#e2f3ee;--be:#2c5cb0;--be-bg:#e5edfb}
+:root[data-theme=dark]{--ch:#62d2b4;--ch-bg:#123029;--be:#93b5f5;--be-bg:#18243d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ch:#62d2b4;--ch-bg:#123029;--be:#93b5f5;--be-bg:#18243d}}
+.dt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.br{display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 8px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
+.br svg{width:14px;height:14px}
+.br.ch{background:var(--ch-bg);color:var(--ch)}.br.be{background:var(--be-bg);color:var(--be)}.br.off{background:var(--taken);color:var(--mute);padding-left:10px}
+.day.ch,.day.be,.day.off{border-left:4px solid var(--ch);padding-left:14px}.day.be{border-left-color:var(--be)}.day.off{border-left-color:var(--line)}
+.offday{margin:4px 0 0;font-size:14px}
+.wdb{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px 18px}.wdrow span{flex:none}
+.wdrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;font-weight:600;text-transform:capitalize}.wdrow .sel{max-width:140px;text-transform:none}
+@media (max-width:600px){.tabs button{font-size:13px;padding:0 4px}.who{width:100%}.who .btn{margin-left:auto}.who .uname{display:none}.slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.slot{min-height:64px;padding:10px;border-radius:10px}.slot b{font-size:17px;line-height:1.15}.slot em{display:block;font-size:12px;font-weight:600;opacity:.75}.slot span{font-size:12px;line-height:1.25}.row{grid-template-columns:1fr auto}.row .acts{grid-column:1/-1}.ulist .row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -121,7 +144,9 @@ const BOT_USERNAME = "lilichinese_support_bot";
 /* Адрес Cloudflare-воркера, который сразу запускает бота. Пусто — бот работает только по расписанию. */
 const PING_URL = "https://support-bot-ping.ftgs77h6yb.workers.dev";
 
-const DEFAULT_CFG = { times: ["14:00-14:30", "14:30-15:00", "15:30-16:00"], days: 3 };
+const DEFAULT_CFG = { times: ["14:00-14:30", "14:30-15:00", "15:30-16:00"], days: 3,
+  /* Филиал по дню недели: 0 — вс, 1 — пн … 6 — сб. ch — Чиланзар, be — Беруний, off — выходной */
+  branches: { "0": "off", "1": "ch", "2": "be", "3": "ch", "4": "be", "5": "ch", "6": "be" } };
 
 /* ====== ПЕРЕВОДЫ ====== */
 const I18N = {
@@ -155,7 +180,9 @@ const I18N = {
     eNotAdmin: "У этого аккаунта нет прав администратора", eNotTeacher: "Этот аккаунт не учительский. Войдите во вкладке «Ученик»",
     loading: "Загрузка…", eConn: "Не удалось подключиться к базе. Проверьте интернет и настройки Firebase.",
     demo: "Демо-режим: данные хранятся только на этом устройстве. Быстрый вход:", demoReset: "Сбросить демо",
-    tgTitle: "Уведомления в Telegram", tgOn: "Telegram подключён ✓", tgConnect: "Подключить Telegram", tgDisconnect: "Отключить",
+    tgTitle: "Уведомления в Telegram", tgOn: "Telegram подключён", tgOnSub: "Уведомления о записях приходят в Telegram", tgConnect: "Подключить Telegram", tgDisconnect: "Отключить",
+    brCh: "Чиланзар", brBe: "Беруний", dayOff: "Выходной", dayOffText: "Support Teacher в этот день не работает.",
+    branchesTitle: "Филиал по дням недели", branchesNote: "В какой филиал Support Teacher приезжает в каждый день недели.",
     tgOffStudent: "Бот пришлёт подтверждение записи и напомнит за час до занятия.",
     tgOffStaff: "Бот будет сообщать о новых записях, отменах и переносах.",
     tgWait: "Откройте Telegram и нажмите «Start». Статус обновится в течение 5–15 минут.",
@@ -191,7 +218,9 @@ const I18N = {
     eNotAdmin: "Bu akkauntda administrator huquqi yo‘q", eNotTeacher: "Bu o‘qituvchi akkaunti emas. «O‘quvchi» bo‘limidan kiring",
     loading: "Yuklanmoqda…", eConn: "Bazaga ulanib bo‘lmadi. Internet va Firebase sozlamalarini tekshiring.",
     demo: "Demo rejim: ma’lumotlar faqat shu qurilmada saqlanadi. Tez kirish:", demoReset: "Demoni tiklash",
-    tgTitle: "Telegram’da bildirishnomalar", tgOn: "Telegram ulangan ✓", tgConnect: "Telegram’ni ulash", tgDisconnect: "O‘chirish",
+    tgTitle: "Telegram’da bildirishnomalar", tgOn: "Telegram ulangan", tgOnSub: "Yozuvlar haqidagi xabarlar Telegram’ga keladi", tgConnect: "Telegram ulash", tgDisconnect: "O‘chirish",
+    brCh: "Chilonzor", brBe: "Beruniy", dayOff: "Dam olish kuni", dayOffText: "Bu kuni Support Teacher ishlamaydi.",
+    branchesTitle: "Hafta kunlari bo‘yicha filial", branchesNote: "Support Teacher haftaning har bir kunida qaysi filialda bo‘ladi.",
     tgOffStudent: "Bot yozilishni tasdiqlaydi va darsdan bir soat oldin eslatadi.",
     tgOffStaff: "Bot yangi yozuvlar, bekor qilish va ko‘chirishlar haqida xabar beradi.",
     tgWait: "Telegram’ni oching va «Start» tugmasini bosing. Holat 5–15 daqiqada yangilanadi.",
@@ -217,6 +246,11 @@ const normPhone = p => { let d = String(p).replace(/\D/g, ""); if (d.length === 
 const fmtPhone = p => { const d = normPhone(p); return d.length === 12 && d.startsWith("998") ? `+998 ${d.slice(3,5)} ${d.slice(5,8)}-${d.slice(8,10)}-${d.slice(10)}` : "+" + d; };
 const days = n => { const out = [], t = new Date(); t.setHours(0,0,0,0); for (let i = 0; i < n; i++) { const d = new Date(t); d.setDate(t.getDate() + i); out.push(d); } return out; };
 const dayTitle = (d, i) => `${pad(d.getDate())}.${pad(d.getMonth()+1)} · ${T("wd")[d.getDay()]}${i === 0 ? " · " + T("today") : i === 1 ? " · " + T("tomorrow") : ""}`;
+const branchOf = date => { const b = (cfg.branches || DEFAULT_CFG.branches)[String(new Date(date + "T00:00:00").getDay())]; return b === "ch" || b === "be" ? b : "off"; };
+const brName = b => b === "ch" ? T("brCh") : b === "be" ? T("brBe") : T("dayOff");
+const brBadge = b => `<span class="br ${b}">${b !== "off" ? PIN : ""}${brName(b)}</span>`;
+const PIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`;
+const PLANE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>`;
 const fmtDate = s => { const [, m, d] = s.split("-"); return `${d}.${m}`; };
 const slotId = (date, time) => date + "_" + time.slice(0, 5).replace(":", "");
 const isPast = (date, time) => new Date(date + "T" + time.slice(0, 5) + ":00") < new Date();
@@ -407,13 +441,11 @@ function onAuth(p) {
 /* ====== ЭКРАНЫ ====== */
 function tgCard() {
   if (!BOT_USERNAME) return "";
-  const on = !!me.tgChatId;
-  const text = on ? T("tgOn") : tgPending ? T("tgWait") : me.role === "student" ? T("tgOffStudent") : T("tgOffStaff");
-  return `<div class="card tg"><div><b>${T("tgTitle")}</b><p class="muted">${text}</p></div>${on
-    ? `<button class="btn ghost sm" data-act="tgoff">${T("tgDisconnect")}</button>`
-    : `<button class="btn sm" data-act="tgon">${T("tgConnect")}</button>`}</div>`;
+  if (me.tgChatId) return `<div class="tgc on"><span class="tgi">${PLANE}<i class="ok">✓</i></span><span class="tgt"><b>${T("tgOn")}</b><small>${T("tgOnSub")}</small></span><button type="button" class="tgx" data-act="tgoff">${T("tgDisconnect")}</button></div>`;
+  const sub = tgPending ? T("tgWait") : me.role === "student" ? T("tgOffStudent") : T("tgOffStaff");
+  return `<button type="button" class="tgc" data-act="tgon"><span class="tgi">${PLANE}</span><span class="tgt"><b>${T("tgConnect")}</b><small>${sub}</small></span><span class="tga" aria-hidden="true">›</span></button>`;
 }
-const brand = () => `<div class="brand"><i>ST</i><div>${T("center")}<span>${T("brandSub")}</span></div></div>`;
+const brand = () => `<div class="brand"><img src="avatar.png" alt="" width="42" height="42"><div>Lilichinese<span>${T("brandSub")}</span></div></div>`;
 function loginView() {
   const reg = tab === "student" && mode === "register";
   const t = v => `<button type="button" data-act="tab" data-v="${v}" class="${tab === v ? "on" : ""}">${T(v)}</button>`;
@@ -438,27 +470,28 @@ function loginView() {
 }
 function header() {
   return `<header class="top">${brand()}
-    <div class="who">${langSwitch()}<span>${esc(me.name)} <span class="badge">${roleName(me.role)}</span></span><button class="btn ghost sm" data-act="logout">${T("logout")}</button></div></header>`;
+    <div class="who">${langSwitch()}<span><span class="uname">${esc(me.name)} </span><span class="badge">${roleName(me.role)}</span></span><button class="btn ghost sm" data-act="logout">${T("logout")}</button></div></header>`;
 }
 function studentView() {
   const ds = dayList();
   const mine = Object.entries(slots).filter(([, s]) => s.uid === me.uid && !isPast(s.date, s.time)).sort((a, b) => a[0] < b[0] ? -1 : 1);
   return `<h1>${T("stTitle")}</h1>
     <p class="muted">${T("stLead")}</p>
-    <div class="summary">${mine.length ? T("myBookings") + " <b>" + mine.map(([, s]) => esc(fmtDate(s.date) + ", " + dash(s.time))).join("; ") + "</b>" : T("noBookings")}</div>${tgCard()}
-    ${ds.map((d, i) => { const date = ymd(d); return `<section class="day"><div class="dayh"><h2>${dayTitle(d, i)}</h2></div><div class="slots">${
+    <div class="summary">${mine.length ? T("myBookings") + " <b>" + mine.map(([, s]) => esc(fmtDate(s.date) + ", " + dash(s.time) + " · " + brName(branchOf(s.date)))).join("; ") + "</b>" : T("noBookings")}</div>${tgCard()}
+    ${ds.map((d, i) => { const date = ymd(d), br = branchOf(date); return `<section class="day ${br}"><div class="dayh"><div class="dt"><h2>${dayTitle(d, i)}</h2>${brBadge(br)}</div></div>${br === "off" ? `<p class="muted offday">${T("dayOffText")}</p>` : `<div class="slots">${
       cfg.times.map(time => {
-        const id = slotId(date, time), s = slots[id], past = isPast(date, time), tm = esc(dash(time));
+        const id = slotId(date, time), s = slots[id], past = isPast(date, time), [ta, tb] = time.split("-"), tm = `${esc(ta)}<em>–${esc(tb)}</em>`;
         if (s && s.uid === me.uid) return `<button class="slot mine" data-act="cancel" data-id="${id}" data-date="${date}" data-time="${esc(time)}"><b>${tm}</b><span>${T("mine")}</span></button>`;
         if (s) return `<div class="slot taken"><b>${tm}</b><span>${T("taken")}</span></div>`;
         if (past) return `<div class="slot past"><b>${tm}</b><span>${T("past")}</span></div>`;
         return `<button class="slot free" data-act="book" data-id="${id}" data-date="${date}" data-time="${esc(time)}"><b>${tm}</b><span>${T("free")}</span></button>`;
-      }).join("")}</div></section>`; }).join("")}`;
+      }).join("")}</div>`}</section>`; }).join("")}`;
 }
 function scheduleView() {
   return dayList().map((d, i) => {
-    const date = ymd(d), cnt = cfg.times.filter(t => slots[slotId(date, t)]).length;
-    return `<section class="day"><div class="dayh"><h2>${dayTitle(d, i)}</h2><span class="muted" style="font-size:14px">${T("count")(cnt, cfg.times.length)}</span></div><div class="rows">${
+    const date = ymd(d), cnt = cfg.times.filter(t => slots[slotId(date, t)]).length, br = branchOf(date);
+    if (br === "off" && !cnt) return `<section class="day off"><div class="dayh"><div class="dt"><h2>${dayTitle(d, i)}</h2>${brBadge(br)}</div></div><p class="muted offday">${T("dayOffText")}</p></section>`;
+    return `<section class="day ${br}"><div class="dayh"><div class="dt"><h2>${dayTitle(d, i)}</h2>${brBadge(br)}</div><span class="muted" style="font-size:14px">${T("count")(cnt, cfg.times.length)}</span></div><div class="rows">${
       cfg.times.map(time => {
         const id = slotId(date, time), s = slots[id], past = isPast(date, time);
         if (!s) return `<div class="row empty"><div class="t">${esc(dash(time))}</div><div class="p">${past ? T("pastShort") : T("freeShort")}</div><div></div></div>`;
@@ -481,12 +514,14 @@ function usersView() {
       </select></div>`).join("")}</div>`;
 }
 function settingsView() {
-  if (!draft) draft = { times: cfg.times.map(t => t.split("-")), days: cfg.days };
+  if (!draft) draft = { times: cfg.times.map(t => t.split("-")), days: cfg.days, branches: { ...DEFAULT_CFG.branches, ...(cfg.branches || {}) } };
   return `<div class="card"><h2>${T("times")}</h2><p class="muted" style="font-size:14px;margin:4px 0 14px">${T("timesNote")}</p>
     ${draft.times.map(([a, b], i) => `<div class="trow"><input class="in" type="time" value="${esc(a)}" data-ti="${i}" data-k="0" aria-label="${T("start")}"><span>–</span><input class="in" type="time" value="${esc(b)}" data-ti="${i}" data-k="1" aria-label="${T("end")}"><button class="btn ghost sm" data-act="rmtime" data-i="${i}" aria-label="${T("del")}">✕</button></div>`).join("")}
     <button class="btn ghost sm" data-act="addtime">${T("addTime")}</button>
     <label for="fDays" style="margin-top:20px">${T("daysLbl")}</label>
     <input class="in" id="fDays" type="number" min="1" max="14" value="${esc(draft.days)}" style="max-width:120px">
+    <h2 style="margin-top:26px">${T("branchesTitle")}</h2><p class="muted" style="font-size:14px;margin:4px 0 12px">${T("branchesNote")}</p>
+    <div class="wdb">${[1, 2, 3, 4, 5, 6, 0].map(w => `<label class="wdrow"><span>${T("wd")[w]}</span><select class="sel" data-wdb="${w}">${["ch", "be", "off"].map(b => `<option value="${b}" ${draft.branches[w] === b ? "selected" : ""}>${brName(b)}</option>`).join("")}</select></label>`).join("")}</div>
     <p class="err" id="cfgErr"></p>
     <button class="btn" data-act="savecfg">${T("save")}</button></div>`;
 }
@@ -535,10 +570,10 @@ function confirmBox(title, text, okLabel, fn) {
 function moveBox(id) {
   const s = slots[id]; if (!s) return;
   const u = users[s.uid], opts = [];
-  dayList().forEach(d => { const date = ymd(d); cfg.times.forEach(time => { const nid = slotId(date, time); if (!slots[nid] && !isPast(date, time)) opts.push([nid, date, time]); }); });
+  dayList().forEach(d => { const date = ymd(d); cfg.times.forEach(time => { const nid = slotId(date, time); if (!slots[nid] && !isPast(date, time) && branchOf(date) !== "off") opts.push([nid, date, time]); }); });
   if (!opts.length) return toast(T("noFree"));
   openModal(`<h2>${T("moveTitle")}</h2><p class="muted">${esc(u ? u.name : T("student"))}: ${T("now")} ${esc(fmtDate(s.date) + ", " + dash(s.time))}</p>
-    <label for="mSel">${T("newTime")}</label><select class="sel in" id="mSel">${opts.map(([nid, date, time]) => `<option value="${nid}|${date}|${esc(time)}">${esc(fmtDate(date) + ", " + dash(time))}</option>`).join("")}</select>
+    <label for="mSel">${T("newTime")}</label><select class="sel in" id="mSel">${opts.map(([nid, date, time]) => `<option value="${nid}|${date}|${esc(time)}">${esc(fmtDate(date) + ", " + dash(time) + " · " + brName(branchOf(date)))}</option>`).join("")}</select>
     <div class="acts"><button class="btn ghost" data-m="cancel">${T("back")}</button><button class="btn" id="mOk">${T("move")}</button></div>`,
     async () => { const [nid, date, time] = $("#mSel").value.split("|"); await api.move(id, nid, date, time); toast(T("moved")); ping(); });
 }
@@ -568,6 +603,7 @@ app.addEventListener("change", async e => {
   const sel = e.target.closest("[data-role]");
   if (sel) { try { await api.setRole(sel.dataset.role, sel.value); toast(T("roleChanged")); } catch (err) { toast(errText(err)); render(); } }
   if (e.target.id === "fDays" && draft) draft.days = +e.target.value;
+  if (e.target.dataset.wdb !== undefined && draft) draft.branches[e.target.dataset.wdb] = e.target.value;
 });
 app.addEventListener("input", e => {
   const t = e.target;
@@ -585,7 +621,7 @@ app.addEventListener("click", async e => {
     case "logout": api.logout(); break;
     case "atab": adminTab = d.v; draft = null; render(); break;
     case "book":
-      confirmBox(T("qBook"), `${fmtDate(d.date)}, ${dash(d.time)}`, T("book"), async () => { await api.book(d.id, d.date, d.time); toast(T("booked")); ping(); }); break;
+      confirmBox(T("qBook"), `${fmtDate(d.date)}, ${dash(d.time)} · ${brName(branchOf(d.date))}`, T("book"), async () => { await api.book(d.id, d.date, d.time); toast(T("booked")); ping(); }); break;
     case "cancel":
       confirmBox(T("qCancel"), `${fmtDate(d.date)}, ${dash(d.time)} — ${T("freed")}`, T("cancel"), async () => { await api.cancel(d.id); toast(T("canceled")); ping(); }); break;
     case "del": {
@@ -612,7 +648,7 @@ app.addEventListener("click", async e => {
       if (!(n >= 1 && n <= 14)) { err.textContent = T("eDays"); break; }
       const list = [...new Set(times.sort((x, y) => x[0] < y[0] ? -1 : 1).map(([a, c]) => a + "-" + c))];
       b.disabled = true;
-      try { await api.saveConfig({ times: list, days: n }); draft = null; toast(T("saved")); render(); } catch (er) { toast(errText(er)); b.disabled = false; }
+      try { await api.saveConfig({ times: list, days: n, branches: draft.branches }); draft = null; toast(T("saved")); render(); } catch (er) { toast(errText(er)); b.disabled = false; }
       break;
     }
   }

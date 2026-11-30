@@ -34,6 +34,7 @@ const phone = p => { const d = String(p || "").replace(/\D/g, ""); return d.leng
 
 const TX = {
   ru: {
+    br: { ch: "Чиланзар", be: "Беруний" },
     linked: "✅ Telegram подключён. Сюда будут приходить уведомления о записях к Support Teacher.",
     booked: (d, t) => `✅ Вы записаны к Support Teacher: <b>${d}, ${t}</b>`,
     canceled: (d, t) => `❌ Ваша запись на <b>${d}, ${t}</b> отменена.`,
@@ -44,6 +45,7 @@ const TX = {
     tMove: (who, a, b) => `🔁 Перенос: ${a} → <b>${b}</b>\n${who}`
   },
   uz: {
+    br: { ch: "Chilonzor", be: "Beruniy" },
     linked: "✅ Telegram ulandi. Support Teacher’ga yozilish haqidagi bildirishnomalar shu yerga keladi.",
     booked: (d, t) => `✅ Siz Support Teacher’ga yozildingiz: <b>${d}, ${t}</b>`,
     canceled: (d, t) => `❌ <b>${d}, ${t}</b> dagi yozuvingiz bekor qilindi.`,
@@ -67,6 +69,11 @@ async function tg(method, body) {
 }
 const send = (chat_id, text) => tg("sendMessage", { chat_id, text, parse_mode: "HTML", disable_web_page_preview: true });
 const tx = u => TX[u && u.lang === "uz" ? "uz" : "ru"];
+
+// Филиал по дню недели (настраивается в админке сайта)
+const cfgSnap = await db.doc("config/settings").get();
+const BRANCHES = { "0": "off", "1": "ch", "2": "be", "3": "ch", "4": "be", "5": "ch", "6": "be", ...((cfgSnap.exists && cfgSnap.data().branches) || {}) };
+const brS = (x, date) => { const [y, m, d] = date.split("-").map(Number); const k = BRANCHES[String(new Date(Date.UTC(y, m - 1, d)).getUTCDay())]; return x.br[k] ? ` · 📍 ${x.br[k]}` : ""; };
 
 const stateRef = db.doc("bot/state");
 const stSnap = await stateRef.get();
@@ -121,18 +128,18 @@ if (!firstRun && (added.length || removed.length)) {
 
   for (const id of added.filter(id => !movedA.has(id))) {
     const s = cur[id], d = fd(s.date), t = ft(s.time);
-    await toStudent(s.uid, x => x.booked(d, t));
-    await toStaff(x => x.tNew(who(s.uid), d, t), s.uid);
+    await toStudent(s.uid, x => x.booked(d, t + brS(x, s.date)));
+    await toStaff(x => x.tNew(who(s.uid), d, t + brS(x, s.date)), s.uid);
   }
   for (const id of removed.filter(id => !movedR.has(id))) {
     const s = known[id], d = fd(s.date), t = ft(s.time);
-    await toStudent(s.uid, x => x.canceled(d, t));
-    await toStaff(x => x.tCancel(who(s.uid), d, t), s.uid);
+    await toStudent(s.uid, x => x.canceled(d, t + brS(x, s.date)));
+    await toStaff(x => x.tCancel(who(s.uid), d, t + brS(x, s.date)), s.uid);
   }
   for (const mv of moves) {
-    const a = `${fd(mv.from.date)}, ${ft(mv.from.time)}`, b = `${fd(mv.to.date)}, ${ft(mv.to.time)}`;
-    await toStudent(mv.uid, x => x.moved(a, b));
-    await toStaff(x => x.tMove(who(mv.uid), a, b), mv.uid);
+    const a = x => `${fd(mv.from.date)}, ${ft(mv.from.time)}${brS(x, mv.from.date)}`, b = x => `${fd(mv.to.date)}, ${ft(mv.to.time)}${brS(x, mv.to.date)}`;
+    await toStudent(mv.uid, x => x.moved(a(x), b(x)));
+    await toStaff(x => x.tMove(who(mv.uid), a(x), b(x)), mv.uid);
   }
 }
 
@@ -143,7 +150,7 @@ for (const [id, s] of Object.entries(cur)) {
   const left = startMs(s.date, s.time) - Date.now();
   if (!reminded && left > 0 && left <= REMIND_MIN * 60000) {
     const p = (await db.doc(`users/${s.uid}`).get()).data();
-    if (p && p.tgChatId) await send(p.tgChatId, tx(p).remind(ft(s.time).slice(0, 5)));
+    if (p && p.tgChatId) await send(p.tgChatId, tx(p).remind(ft(s.time).slice(0, 5) + brS(tx(p), s.date)));
     reminded = true;
   }
   next[id] = { ...s, reminded };
