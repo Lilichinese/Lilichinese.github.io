@@ -76,7 +76,7 @@ label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
 .row .acts{display:flex;gap:6px;flex-wrap:wrap}
 .row.empty .p{color:var(--mute);font-weight:500}
 .summary{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px}
-.ulist .row{grid-template-columns:minmax(0,1fr) 150px 170px}
+.ulist .row{grid-template-columns:minmax(0,1fr) 140px 170px 110px}.ulist .row>span:empty{display:none}.isblk .p{opacity:.55;text-decoration:line-through}.btn.danger{color:#b3261e;border-color:#e3a6a0}.btn.danger:hover{background:#fbe9e7}
 .sel{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:0 8px;width:100%}
 .trow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .trow .in{width:auto;flex:1;max-width:150px}
@@ -180,6 +180,8 @@ const I18N = {
     qBook: "Записаться?", book: "Записаться", qCancel: "Отменить запись?", freed: "время освободится для других.", cancel: "Отменить запись",
     qDel: "Удалить запись?", back: "Назад", moveTitle: "Перенести запись", now: "сейчас", newTime: "Новое время", noFree: "Нет свободного времени для переноса",
     moved: "Запись перенесена", booked: "Вы записаны", canceled: "Запись отменена", deleted: "Запись удалена", roleChanged: "Роль изменена",
+    blocked: "Исключён", block: "Исключить", qBlock: "Исключить пользователя?", blockText: "Его будущие записи удалятся, войти и записаться он больше не сможет. Вернуть можно, сменив роль обратно.", blockedDone: "Пользователь исключён",
+    blockedTitle: "Доступ закрыт", blockedNote: "Администратор закрыл вам доступ к записи. Если это ошибка, свяжитесь с учебным центром.",
     eCred: "Неверный номер или пароль", eExists: "Этот номер уже зарегистрирован — войдите", eWeak: "Пароль — минимум 6 символов",
     eNet: "Нет соединения с интернетом", eTaken: "Это время уже заняли — выберите другое", ePerm: "Нет доступа к этому действию", eErr: "Ошибка: ",
     ePhone: "Введите номер телефона полностью", eName: "Введите имя", eBranch: "Выберите филиал",
@@ -219,6 +221,8 @@ const I18N = {
     qBook: "Yozilasizmi?", book: "Yozilish", qCancel: "Yozuvni bekor qilasizmi?", freed: "vaqt boshqalar uchun bo‘shaydi.", cancel: "Bekor qilish",
     qDel: "Yozuvni o‘chirasizmi?", back: "Orqaga", moveTitle: "Yozuvni ko‘chirish", now: "hozir", newTime: "Yangi vaqt", noFree: "Ko‘chirish uchun bo‘sh vaqt yo‘q",
     moved: "Yozuv ko‘chirildi", booked: "Siz yozildingiz", canceled: "Yozuv bekor qilindi", deleted: "Yozuv o‘chirildi", roleChanged: "Rol o‘zgartirildi",
+    blocked: "Chetlatilgan", block: "Chetlatish", qBlock: "Foydalanuvchini chetlatasizmi?", blockText: "Uning kelgusi yozuvlari o‘chiriladi, u boshqa kira olmaydi va yozila olmaydi. Rolini qayta o‘zgartirib qaytarish mumkin.", blockedDone: "Foydalanuvchi chetlatildi",
+    blockedTitle: "Kirish yopilgan", blockedNote: "Administrator sizga yozilish huquqini yopgan. Agar bu xato bo‘lsa, o‘quv markaziga murojaat qiling.",
     eCred: "Raqam yoki parol noto‘g‘ri", eExists: "Bu raqam allaqachon ro‘yxatdan o‘tgan — kiring", eWeak: "Parol kamida 6 ta belgidan iborat bo‘lishi kerak",
     eNet: "Internet aloqasi yo‘q", eTaken: "Bu vaqt band qilindi — boshqasini tanlang", ePerm: "Bu amalga ruxsat yo‘q", eErr: "Xato: ",
     ePhone: "Telefon raqamini to‘liq kiriting", eName: "Ismingizni kiriting", eBranch: "Filialni tanlang",
@@ -239,6 +243,7 @@ let lang = "ru";
 try { const l = localStorage.getItem("uc-lang"); if (I18N[l]) lang = l; } catch (e) {}
 const T = k => I18N[lang][k];
 const roleName = r => r === "admin" ? T("adminFull") : T(r) || "";
+const isStaffRole = r => r === "teacher" || r === "admin";
 
 const FLAG = {
   ru: `<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039a6"/><rect y="13.33" width="30" height="6.67" fill="#d52b1e"/></svg>`,
@@ -339,6 +344,7 @@ function demoBackend() {
     async linkTg(uid) { await wait(); st.users[uid].tg = 1; emit(); },
     async unlinkTg(uid) { await wait(); delete st.users[uid].tg; emit(); },
     async setBranch(uid, branch) { await wait(); st.users[uid].branch = branch; emit(); },
+    async blockUser(uid, today) { await wait(); for (const k in st.slots) if (st.slots[k].uid === uid && st.slots[k].date >= today) delete st.slots[k]; st.users[uid].role = "blocked"; emit(); },
     async setRole(uid, role) { await wait(); st.users[uid].role = role; emit(); },
     async saveConfig(c) { await wait(); st.config = c; emit(); },
     quick(role) { const uid = { admin: "a1", teacher: "t1", student: "s1" }[role]; if (!st.users[uid]) return; st.me = uid; save(); L.auth(prof(uid)); },
@@ -401,6 +407,13 @@ async function firebaseBackend(cfg) {
     async linkTg(uid, code, lng) { await F.updateDoc(F.doc(db, "users", uid), { tgCode: code, lang: lng }); },
     async unlinkTg(uid) { await F.updateDoc(F.doc(db, "users", uid), { tgChatId: F.deleteField(), tgCode: F.deleteField() }); },
     async setBranch(uid, branch) { await F.updateDoc(F.doc(db, "users", uid), { branch }); },
+    async blockUser(uid, today) {
+      const q = await F.getDocs(F.query(F.collection(db, "slots"), F.where("uid", "==", uid)));
+      const b = F.writeBatch(db);
+      q.forEach(d => { if ((d.data().date || "") >= today) b.delete(d.ref); });
+      b.update(F.doc(db, "users", uid), { role: "blocked" });
+      await b.commit();
+    },
     async setRole(uid, role) { await F.updateDoc(F.doc(db, "users", uid), { role }); },
     async saveConfig(c) { await F.setDoc(F.doc(db, "config", "settings"), c); }
   };
@@ -442,17 +455,17 @@ function onAuth(p) {
       me = { ...me, name: d.name || me.name, phone: d.phone || me.phone, role: d.role, branch: d.branch, tgChatId: d.tgChatId };
       cacheSet("uc-prof-" + me.uid, { name: me.name, phone: me.phone, role: me.role, branch: me.branch });
       if (d.tgChatId) tgPending = false;
-      if (me.role !== "student" && !unsubU) unsubU = api.watchUsers(u => { users = u; render(); });
+      if (isStaffRole(me.role) && !unsubU) unsubU = api.watchUsers(u => { users = u; render(); });
       render();
     });
-    if (me.role !== "student" && !unsubU) unsubU = api.watchUsers(u => { users = u; render(); });
+    if (isStaffRole(me.role) && !unsubU) unsubU = api.watchUsers(u => { users = u; render(); });
   }
   render();
 }
 
 /* ====== ЭКРАНЫ ====== */
 function tgPill() {
-  if (!BOT_USERNAME) return "";
+  if (!BOT_USERNAME || me.role === "blocked") return "";
   if (me.tgChatId) return `<button type="button" class="tgp on" data-act="tgoff" title="${T("tgOnSub")}">${PLANE}<span>Telegram</span><i class="ok">✓</i></button>`;
   return `<button type="button" class="tgp" data-act="tgon" title="${tgPending ? T("tgWait") : ""}">${PLANE}<span class="tl">${T("tgConnect")}</span><span class="ts">Telegram</span></button>`;
 }
@@ -518,15 +531,16 @@ function scheduleView() {
 }
 const teacherView = () => `<h1>${T("tTitle")}</h1><p class="muted">${T("tLead")}</p>${scheduleView()}`;
 function usersView() {
-  const order = ["admin", "teacher", "student"];
+  const order = ["admin", "teacher", "student", "blocked"];
   const list = Object.values(users).filter(Boolean).sort((a, b) => a.role === b.role ? (a.name || "").localeCompare(b.name || "", "ru") : order.indexOf(a.role) - order.indexOf(b.role));
   if (!list.length) return `<p class="muted">${T("noUsers")}</p>`;
   return `<p class="muted">${T("usersNote")}</p>
-    <div class="rows ulist">${list.map(u => `<div class="row"><div class="p">${esc(u.name)}<small>${esc(fmtPhone(u.phone))}</small></div>
+    <div class="rows ulist">${list.map(u => `<div class="row ${u.role === "blocked" ? "isblk" : ""}"><div class="p">${esc(u.name)}<small>${esc(fmtPhone(u.phone))}</small></div>
       ${u.role === "student" ? `<select class="sel" data-ubr="${esc(u.uid)}" aria-label="${T("branchLbl")}: ${esc(u.name)}">${u.branch ? "" : `<option value="" selected>${T("noBranch")}</option>`}${["ch", "be"].map(b => `<option value="${b}" ${u.branch === b ? "selected" : ""}>${brName(b)}</option>`).join("")}</select>` : "<span></span>"}
       <select class="sel" data-role="${esc(u.uid)}" aria-label="${T("roleOf")} ${esc(u.name)}" ${u.uid === me.uid ? "disabled" : ""}>
-        ${order.slice().reverse().map(k => `<option value="${k}" ${u.role === k ? "selected" : ""}>${roleName(k)}</option>`).join("")}
-      </select></div>`).join("")}</div>`;
+        ${["student", "teacher", "admin", "blocked"].map(k => `<option value="${k}" ${u.role === k ? "selected" : ""}>${roleName(k)}</option>`).join("")}
+      </select>
+      ${u.uid !== me.uid && u.role !== "blocked" ? `<button type="button" class="btn ghost sm danger" data-act="block" data-id="${esc(u.uid)}">${T("block")}</button>` : "<span></span>"}</div>`).join("")}</div>`;
 }
 function settingsView() {
   if (!draft) draft = { times: cfg.times.map(t => t.split("-")), days: cfg.days, branches: { ...DEFAULT_CFG.branches, ...(cfg.branches || {}) } };
@@ -561,7 +575,7 @@ function render() {
     for (const id in keep) { const el = document.getElementById(id); if (el) el.value = keep[id]; }
     return;
   }
-  app.innerHTML = header() + (me.role === "student" ? studentView() : me.role === "teacher" ? teacherView() : adminView());
+  app.innerHTML = header() + (me.role === "blocked" ? `<div class="card" style="margin-top:30px"><h2>${T("blockedTitle")}</h2><p class="muted">${T("blockedNote")}</p></div>` : me.role === "student" ? studentView() : me.role === "teacher" ? teacherView() : adminView());
 }
 
 /* ====== ДИАЛОГИ ====== */
@@ -648,6 +662,11 @@ app.addEventListener("click", async e => {
       confirmBox(T("qDel"), `${u ? u.name : T("student")} — ${fmtDate(s.date)}, ${dash(s.time)}`, T("del"), async () => { await api.cancel(d.id); toast(T("deleted")); ping(); }); break;
     }
     case "move": moveBox(d.id); break;
+    case "block": {
+      const u = users[d.id]; if (!u) break;
+      confirmBox(T("qBlock"), `${u.name} — ${T("blockText")}`, T("block"), async () => { await api.blockUser(d.id, ymd(new Date())); toast(T("blockedDone")); ping(); });
+      break;
+    }
     case "setbr": b.disabled = true; try { await api.setBranch(me.uid, d.v); } catch (er) { toast(errText(er)); b.disabled = false; } break;
     case "tgon": {
       const a = new Uint8Array(12); crypto.getRandomValues(a);
