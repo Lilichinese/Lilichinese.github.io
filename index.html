@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uz">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -244,7 +244,7 @@ const I18N = {
     wd: ["yakshanba","dushanba","seshanba","chorshanba","payshanba","juma","shanba"], today: "bugun", tomorrow: "ertaga"
   }
 };
-let lang = "ru";
+let lang = "uz";
 try { const l = localStorage.getItem("uc-lang"); if (I18N[l]) lang = l; } catch (e) {}
 const T = k => I18N[lang][k];
 const roleName = r => r === "admin" ? T("adminFull") : T(r) || "";
